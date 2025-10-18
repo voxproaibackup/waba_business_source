@@ -1,0 +1,1 @@
+import{j as o}from"./index-CptTvvyG.js";import"./react-vendor-CQjCwfSp.js";import{M as r}from"./mediaComp-uiDmOWbc.js";function e({view:e}){return o.jsx("div",{children:o.jsx(r,{type:null==e?void 0:e.type,source:null==e?void 0:e.source})})}export{e as M};

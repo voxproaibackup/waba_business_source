@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "username": "tenant1",
+        "email": "tenant1@voxpro.com",
+        "password": "$2y$10$o3LjFlXlNq9ZHFp.t8Zt9utzvMhCMTQv.dBunxABHwuEy7L89dJ9u",
+        "tenant_id": "1",
+        "role": "tenant_user",
+        "status": "active",
+        "created_at": "2025-09-10 20:20:00"
+    },
+    {
+        "id": 2,
+        "username": "testuser2",
+        "email": "testuser2@voxpro.com",
+        "password": "$2y$10$qF2QVtH15CdRxNFpWkORp.S4y1OO5IG.cwWU1zt9VIsr8ctuYjle2",
+        "tenant_id": "3",
+        "role": "tenant_admin",
+        "status": "active",
+        "created_at": "2025-09-10 22:35:15"
+    }
+]

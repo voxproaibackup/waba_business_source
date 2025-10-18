@@ -1,0 +1,14 @@
+.keyword-row {
+  transition: all 0.2s ease-in-out;
+  border-radius: 6px;
+}
+
+.keyword-row:hover {
+  background-color: #ffeef0; /* light red or pink tone */
+  /* transform: scale(1.01); */
+  padding: 10px;
+}
+
+.delete-icon:hover {
+  color: #e02424; /* intense red on hover */
+}

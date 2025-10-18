@@ -1,0 +1,790 @@
+// import React, { useState, useCallback, useRef, useEffect } from "react";
+// import ReactFlow, {
+//   addEdge,
+//   Background,
+//   Controls,
+//   useNodesState,
+//   useEdgesState,
+//   Panel,
+//   applyNodeChanges,
+// } from "reactflow";
+// import "reactflow/dist/style.css";
+// import { Button, Drawer, message, Avatar, Popover } from "antd";
+// import { PlusOutlined, SaveOutlined, CloseOutlined } from "@ant-design/icons";
+// import NodeEditor from "./NodeEditor";
+// import NodeModal from "./nodemodal/NodeModal";
+// import { nodeTypes, nodeConfig } from "./nodes/NodeConfig/NodeConfig";
+
+// const FlowBuilder = ({ selectedBot, setBots }) => {
+//   const [nodes, setNodes, onNodesChange] = useNodesState(
+//     selectedBot?.nodes || []
+//   );
+//   const [edges, setEdges, onEdgesChange] = useEdgesState(
+//     selectedBot?.edges || []
+//   );
+//   const [isEditorOpen, setIsEditorOpen] = useState(false);
+//   const [selectedNode, setSelectedNode] = useState(null);
+//   const [selectedNodeType, setSelectedNodeType] = useState(null);
+//   const [isModalOpen, setIsModalOpen] = useState(false);
+//   const [isEdgeDrag, setIsEdgeDrag] = useState(false);
+//   const reactFlowWrapper = useRef(null);
+//   const [reactFlowInstance, setReactFlowInstance] = useState(null);
+//   const [selectedEdge, setSelectedEdge] = useState(null);
+//   const [initialFitDone, setInitialFitDone] = useState(false);
+//   const [dragSource, setDragSource] = useState(null);
+//   const [dragPosition, setDragPosition] = useState(null);
+//   const [lastCreatedNodeId, setLastCreatedNodeId] = useState(null);
+
+//   const onConnect = useCallback(
+//     (params) => {
+//       const newEdge = { ...params, animated: true };
+//       setEdges((eds) => addEdge(newEdge, eds));
+//       setBots((prevBots) =>
+//         prevBots.map((bot) =>
+//           bot.key === selectedBot.key
+//             ? { ...bot, edges: addEdge(newEdge, bot.edges || []) }
+//             : bot
+//         )
+//       );
+//     },
+//     [setEdges, setBots, selectedBot]
+//   );
+
+//   const handleNodesChange = useCallback(
+//     (changes) => {
+//       onNodesChange(changes);
+//       const updatedNodes = applyNodeChanges(changes, nodes);
+//       setBots((prevBots) =>
+//         prevBots.map((bot) =>
+//           bot.key === selectedBot.key ? { ...bot, nodes: updatedNodes } : bot
+//         )
+//       );
+//     },
+//     [nodes, onNodesChange, setBots, selectedBot]
+//   );
+
+//   useEffect(() => {
+//     setNodes(selectedBot?.nodes || []);
+//     setEdges(selectedBot?.edges || []);
+//     setInitialFitDone(false);
+//     setLastCreatedNodeId(null);
+//   }, [selectedBot, setNodes, setEdges]);
+
+//   useEffect(() => {
+//     if (reactFlowInstance && nodes.length > 0 && !initialFitDone) {
+//       reactFlowInstance.fitView({ duration: 500 });
+//       setInitialFitDone(true);
+//     }
+//   }, [reactFlowInstance, nodes, initialFitDone]);
+
+//   const onNodeClick = (event, node) => {
+//     if (node.id !== "start") {
+//       setSelectedNode(node);
+//       setIsEditorOpen(true);
+//     }
+//   };
+
+//   const onSave = useCallback(() => {
+//     if (reactFlowInstance) {
+//       const flow = reactFlowInstance.toObject();
+//       setBots((prevBots) =>
+//         prevBots.map((bot) =>
+//           bot.key === selectedBot.key
+//             ? { ...bot, nodes: flow.nodes, edges: flow.edges }
+//             : bot
+//         )
+//       );
+//       localStorage.setItem("savedFlow", JSON.stringify(flow));
+//       message.success("Flow saved successfully!");
+//     }
+//   }, [reactFlowInstance, setBots, selectedBot]);
+
+//   const updateNodeData = (nodeId, newData) => {
+//     const updatedNodes = nodes.map((node) =>
+//       node.id === nodeId
+//         ? { ...node, data: { ...node.data, ...newData } }
+//         : node
+//     );
+//     setNodes(updatedNodes);
+//     setBots((prevBots) =>
+//       prevBots.map((bot) =>
+//         bot.key === selectedBot.key ? { ...bot, nodes: updatedNodes } : bot
+//       )
+//     );
+//     setIsEditorOpen(false);
+//   };
+
+//   const onNodeDelete = useCallback(
+//     (nodeId) => {
+//       const updatedNodes = nodes.filter((node) => node.id !== nodeId);
+//       const updatedEdges = edges.filter(
+//         (edge) => edge.source !== nodeId && edge.target !== nodeId
+//       );
+//       setNodes(updatedNodes);
+//       setEdges(updatedEdges);
+//       setBots((prevBots) =>
+//         prevBots.map((bot) =>
+//           bot.key === selectedBot.key
+//             ? { ...bot, nodes: updatedNodes, edges: updatedEdges }
+//             : bot
+//         )
+//       );
+//       if (lastCreatedNodeId === nodeId) {
+//         setLastCreatedNodeId(null);
+//       }
+//       message.success("Node deleted successfully!");
+//     },
+//     [nodes, edges, setNodes, setEdges, setBots, selectedBot, lastCreatedNodeId]
+//   );
+
+//   const addNode = () => {
+//     setIsModalOpen(true);
+//     setIsEdgeDrag(false);
+//   };
+
+//   const onConnectStart = useCallback((event, { nodeId, handleId }) => {
+//     setDragSource({ nodeId, handleId });
+//     setIsEdgeDrag(true);
+//   }, []);
+
+//   const onConnectEnd = useCallback(
+//     (event) => {
+//       if (!dragSource || !reactFlowWrapper.current || !reactFlowInstance)
+//         return;
+
+//       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+//       const position = reactFlowInstance.project({
+//         x: event.clientX - reactFlowBounds.left,
+//         y: event.clientY - reactFlowBounds.top,
+//       });
+
+//       setDragPosition(position);
+//       setIsModalOpen(true);
+//     },
+//     [dragSource, reactFlowInstance]
+//   );
+//   const handleNodeTypeSelect = useCallback(
+//     (nodeType) => {
+//       if (!reactFlowInstance) {
+//         setIsModalOpen(false);
+//         setIsEdgeDrag(false);
+//         setDragSource(null);
+//         setDragPosition(null);
+//         return;
+//       }
+//       const createNode = (type, position) => {
+//         const newNodeId = `node_${Date.now()}`;
+//         const newNode = {
+//           id: newNodeId,
+//           type,
+//           position: position || { x: 100, y: 100 },
+//           data: {
+//             label: `New ${type.replace("Node", "")}`,
+//             content:
+//               type === "messageNode"
+//                 ? "Enter your message here"
+//                 : type === "questionNode"
+//                 ? "Enter your question here"
+//                 : type === "conditionNode"
+//                 ? "Enter your condition"
+//                 : type === "startButtonNode"
+//                 ? "Click to start the flow"
+//                 : type === "imageNode"
+//                 ? "Image description"
+//                 : type === "audioNode"
+//                 ? "Audio description"
+//                 : type === "videoNode"
+//                 ? "Video description"
+//                 : type === "documentNode"
+//                 ? "Document description"
+//                 : "Click here",
+//             options: type === "conditionNode" ? ["Option 1", "Option 2"] : [],
+//             imageUrl:
+//               type === "imageNode"
+//                 ? "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=250"
+//                 : "",
+//             audioUrl: "",
+//             videoUrl: "",
+//             docUrl: type === "documentNode" ? "" : "",
+//             altText:
+//               type === "imageNode"
+//                 ? "Image"
+//                 : type === "audioNode"
+//                 ? "Audio"
+//                 : type === "videoNode"
+//                 ? "Video"
+//                 : type === "documentNode"
+//                 ? "Document"
+//                 : "",
+//           },
+//         };
+//         return newNode;
+//       };
+
+//       if (isEdgeDrag && dragSource && dragPosition) {
+//         if (nodeType && nodeType !== "lastNode") {
+//           const newNode = createNode(nodeType, dragPosition);
+//           const newEdge = {
+//             id: `edge_${Date.now()}`,
+//             source: dragSource.nodeId,
+//             target: newNode.id,
+//             sourceHandle: dragSource.handleId,
+//             animated: true,
+//           };
+
+//           setNodes((nds) => [...nds, newNode]);
+//           setEdges((eds) => addEdge(newEdge, eds));
+//           setBots((prevBots) =>
+//             prevBots.map((bot) =>
+//               bot.key === selectedBot.key
+//                 ? {
+//                     ...bot,
+//                     nodes: [...(bot.nodes || []), newNode],
+//                     edges: addEdge(newEdge, bot.edges || []),
+//                   }
+//                 : bot
+//             )
+//           );
+//           setLastCreatedNodeId(newNode.id);
+//         } else if (
+//           lastCreatedNodeId &&
+//           (nodeType === "lastNode" || !nodeType)
+//         ) {
+//           const newEdge = {
+//             id: `edge_${Date.now()}`,
+//             source: dragSource.nodeId,
+//             target: lastCreatedNodeId,
+//             sourceHandle: dragSource.handleId,
+//             animated: true,
+//           };
+
+//           setEdges((eds) => addEdge(newEdge, eds));
+//           setBots((prevBots) =>
+//             prevBots.map((bot) =>
+//               bot.key === selectedBot.key
+//                 ? { ...bot, edges: addEdge(newEdge, bot.edges || []) }
+//                 : bot
+//             )
+//           );
+//           message.success("Connected to last created node!");
+//         } else {
+//           message.warning("No last node available to connect!");
+//         }
+//       } else if (nodeType) {
+//         const newNode = createNode(nodeType, null);
+//         setNodes((nds) => [...nds, newNode]);
+//         setBots((prevBots) =>
+//           prevBots.map((bot) =>
+//             bot.key === selectedBot.key
+//               ? { ...bot, nodes: [...(bot.nodes || []), newNode] }
+//               : bot
+//           )
+//         );
+//         setLastCreatedNodeId(newNode.id);
+//       }
+
+//       setIsModalOpen(false);
+//       setIsEdgeDrag(false);
+//       setDragSource(null);
+//       setDragPosition(null);
+//       setSelectedNodeType(null);
+//     },
+//     [
+//       isEdgeDrag,
+//       dragSource,
+//       dragPosition,
+//       lastCreatedNodeId,
+//       reactFlowInstance,
+//       setNodes,
+//       setEdges,
+//       setBots,
+//       selectedBot,
+//     ]
+//   );
+//   // const handleCanvasClick = useCallback(
+//   //   (event) => {
+//   //     if (!selectedNodeType || !reactFlowWrapper.current || !reactFlowInstance)
+//   //       return;
+
+//   //     const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect();
+//   //     const position = reactFlowInstance.project({
+//   //       x: event.clientX - reactFlowBounds.left,
+//   //       y: event.clientY - reactFlowBounds.top,
+//   //     });
+//   //     const newNode = {
+//   //       id: `node_${Date.now()}`,
+//   //       type: selectedNodeType,
+//   //       position,
+//   //       data: {
+//   //         label: `New ${selectedNodeType.replace("Node", "")}`,
+//   //         content:
+//   //           selectedNodeType === "messageNode"
+//   //             ? "Enter your message here"
+//   //             : selectedNodeType === "questionNode"
+//   //             ? "Enter your question here"
+//   //             : selectedNodeType === "conditionNode"
+//   //             ? "Enter your condition"
+//   //             : selectedNodeType === "startButtonNode"
+//   //             ? "Click to start the flow"
+//   //             : selectedNodeType === "imageNode"
+//   //             ? "Image description"
+//   //             : selectedNodeType === "audioNode"
+//   //             ? "Audio description"
+//   //             : selectedNodeType === "videoNode"
+//   //             ? "Video description"
+//   //             : selectedNodeType === "documentNode"
+//   //             ? "Document description"
+//   //             : "Click here",
+//   //         options:
+//   //           selectedNodeType === "conditionNode"
+//   //             ? ["Option 1", "Option 2"]
+//   //             : [],
+//   //         imageUrl:
+//   //           selectedNodeType === "imageNode"
+//   //             ? "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=250"
+//   //             : "",
+//   //         audioUrl: "",
+//   //         videoUrl: "",
+//   //         docUrl: selectedNodeType === "documentNode" ? "" : "",
+//   //         altText:
+//   //           selectedNodeType === "imageNode"
+//   //             ? "Image"
+//   //             : selectedNodeType === "audioNode"
+//   //             ? "Audio"
+//   //             : selectedNodeType === "videoNode"
+//   //             ? "Video"
+//   //             : selectedNodeType === "documentNode"
+//   //             ? "Document"
+//   //             : "",
+//   //       },
+//   //     };
+
+//   //     setNodes((nds) => [...nds, newNode]);
+//   //     setBots((prevBots) =>
+//   //       prevBots.map((bot) =>
+//   //         bot.key === selectedBot.key
+//   //           ? { ...bot, nodes: [...(bot.nodes || []), newNode] }
+//   //           : bot
+//   //       )
+//   //     );
+//   //     setLastCreatedNodeId(newNode.id);
+//   //     setSelectedNodeType(null);
+//   //   },
+//   //   [selectedNodeType, reactFlowInstance, setNodes, setBots, selectedBot]
+//   // );
+//   const onEdgeClick = useCallback((event, edge) => {
+//     setSelectedEdge(edge);
+//   }, []);
+
+//   const onEdgeDoubleClick = useCallback(
+//     (event, edge) => {
+//       const updatedEdges = edges.filter((e) => e.id !== edge.id);
+//       setEdges(updatedEdges);
+//       setBots((prevBots) =>
+//         prevBots.map((bot) =>
+//           bot.key === selectedBot.key ? { ...bot, edges: updatedEdges } : bot
+//         )
+//       );
+//       message.success("Connection removed!");
+//     },
+//     [edges, setEdges, setBots, selectedBot]
+//   );
+//   const onNodeMouseEnter = useCallback((event, node) => {
+//     console.log(node, `Mouse entered node: ${node.id}`);
+//     // Set state or perform actions for "hover" start
+//   }, []);
+
+//   const onNodeMouseLeave = useCallback((event, node) => {
+//     console.log(node, `Mouse left node: ${node.id}`);
+//     // Reset state or perform actions for "hover" end
+//   }, []);
+
+//   return (
+//     <div className="h-[calc(100vh-80px)] w-full bg-[#f5f5f5]">
+//       <style>
+//         {`
+//           .react-flow__attribution {
+//             display: none !important;
+//           }
+//           .react-flow__edge-path {
+//             stroke: gray !important;
+//             stroke-width: 2;
+//           }
+//           .react-flow__connection-path {
+//             stroke: gray !important;
+//             stroke-width: 2;
+//           }
+//         `}
+//       </style>
+
+//       <div className="h-full w-full" ref={reactFlowWrapper}>
+//         <ReactFlow
+//           nodes={nodes}
+//           edges={edges}
+//           onNodesChange={handleNodesChange}
+//           onEdgesChange={onEdgesChange}
+//           onEdgeClick={onEdgeClick}
+//           onEdgeDoubleClick={onEdgeDoubleClick}
+//           onConnect={onConnect}
+//           onConnectStart={onConnectStart}
+//           onConnectEnd={onConnectEnd}
+//           onInit={setReactFlowInstance}
+//           onNodeClick={onNodeClick}
+//           // onClick={handleCanvasClick}
+//           nodeTypes={nodeTypes}
+//           onNodeMouseEnter={onNodeMouseEnter}
+//           onNodeMouseLeave={onNodeMouseLeave}
+//         >
+//           {/* <Panel position="top-left">
+//             <FlowToolbar addNode={addNode} />
+//           </Panel> */}
+//           <Controls />
+//           <Background variant="dots" gap={12} size={1} />
+//           <Panel position="top-left" className="bg-white p-2 rounded shadow-md">
+//             <div className="flex flex-col gap-2">
+//               <div className="font-medium text-gray-700">Drag to add:</div>
+
+//                <Tabs defaultActiveKey="1" size="small" className="w-full">
+//                  <TabPane tab="Basic" key="1">
+//                   <div className="flex flex-col gap-2 mt-2">
+//                     <Button
+//                       icon={<PlusOutlined />}
+//                       draggable
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "messageNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Message Node
+//                     </Button>
+//                     <Button
+//                       icon={<PlusOutlined />}
+//                       draggable
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "questionNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Question Node
+//                     </Button>
+//                     <Button
+//                       icon={<PlusOutlined />}
+//                       draggable
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "conditionNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Condition Node
+//                     </Button>
+//                     <Button
+//                       icon={<PlusOutlined />}
+//                       draggable
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "buttonNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Button Node
+//                     </Button>
+//                     <Button
+//                       icon={<Image size={16} />}
+//                       draggable
+//                       style={{ background: "#818cf8", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "imageNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Image Node
+//                     </Button>
+//                     <Button
+//                       icon={<PlayCircleFilled />}
+//                       draggable
+//                       style={{ background: "#22c55e", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "startButtonNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Start Button Node
+//                     </Button>
+//                   </div>
+//                 </TabPane>
+
+//               <TabPane tab="Media" key="2">
+//                   <div className="flex flex-col gap-2 mt-2">
+//                     <Button
+//                       icon={<Images size={16} />}
+//                       draggable
+//                       style={{ background: "#14b8a6", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "carouselNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Carousel Node
+//                     </Button>
+//                     <Button
+//                       icon={<FileText size={16} />}
+//                       draggable
+//                       style={{ background: "#d97706", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "documentNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Document Node
+//                     </Button>
+//                     <Button
+//                       icon={<FileVideo size={16} />}
+//                       draggable
+//                       style={{ background: "#ef4444", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "videoNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Video Node
+//                     </Button>
+//                     <Button
+//                       icon={<FileAudio size={16} />}
+//                       draggable
+//                       style={{ background: "#8b5cf6", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "audioNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Audio Node
+//                     </Button>
+//                   </div>
+//                 </TabPane>
+
+//               <TabPane tab="Interactive" key="3">
+//                   <div className="flex flex-col gap-2 mt-2">
+//                     <Button
+//                       icon={<MessageSquare size={16} />}
+//                       draggable
+//                       style={{ background: "#eab308", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "feedbackNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Feedback Node
+//                     </Button>
+//                     <Button
+//                       icon={<Upload size={16} />}
+//                       draggable
+//                       style={{ background: "#2563eb", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "uploadFileNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Upload File Node
+//                     </Button>
+//                     <Button
+//                       icon={<ClipboardList size={16} />}
+//                       draggable
+//                       style={{ background: "#10b981", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "formNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Form Node
+//                     </Button>
+//                     <Button
+//                       icon={<SlidersHorizontal size={16} />}
+//                       draggable
+//                       style={{ background: "#8b5cf6", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "sliderNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Slider Node
+//                     </Button>
+//                   </div>
+//                 </TabPane>
+
+//                 <TabPane tab="Data" key="4">
+//                   <div className="flex flex-col gap-2 mt-2">
+//                     <Button
+//                       icon={<User size={16} />}
+//                       draggable
+//                       style={{ background: "#525252", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "identityNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       Identity Node
+//                     </Button>
+//                     <Button
+//                       icon={<UserSearch size={16} />}
+//                       draggable
+//                       style={{ background: "#4f46e5", color: "white" }}
+//                       onDragStart={(event) => {
+//                         event.dataTransfer.setData(
+//                           "application/reactflow",
+//                           "userDataNode"
+//                         );
+//                         event.dataTransfer.effectAllowed = "move";
+//                       }}
+//                     >
+//                       User Data Node
+//                     </Button>
+//                   </div>
+//                 </TabPane>
+//               </Tabs>
+
+//               <div className="mt-4">
+//                 <div className="font-medium text-gray-700 mb-2">
+//                   Instructions:
+//                 </div>
+//                 <ul className="text-xs text-gray-600 list-disc pl-4">
+//                   <li>Double-click an edge to delete it</li>
+//                   <li>Drag from handle to handle to connect nodes</li>
+//                   <li>Hover over a node to see options</li>
+//                 </ul>
+//               </div>
+//             </div>
+//           </Panel>
+//           <Panel position="top-left" className="p-2">
+//             <NodeModal
+//               visible={isModalOpen}
+//               onClose={() => {
+//                 setIsModalOpen(false);
+//                 setIsEdgeDrag(false);
+//                 setDragSource(null);
+//                 setDragPosition(null);
+//               }}
+//               setSelectedNodeType={handleNodeTypeSelect}
+//             />
+//           </Panel>
+//           <Panel position="top-right">
+//             <Button
+//               type="primary"
+//               icon={<SaveOutlined />}
+//               onClick={onSave}
+//               className="!bg-teal-900 hover:!bg-teal-700 !text-white px-5 py-2 rounded-xl shadow-md transition-all duration-200 flex items-center gap-2"
+//             >
+//               Save Flow
+//             </Button>
+//           </Panel>
+//         </ReactFlow>
+//       </div>
+//       <Drawer
+//         closable={false}
+//         title={
+//           selectedNode && (
+//             <div className="flex items-center justify-between p-1 rounded-lg">
+//               <Avatar
+//                 style={{
+//                   backgroundColor: "#f0f0f0",
+//                   display: "flex",
+//                   alignItems: "center",
+//                   justifyContent: "center",
+//                   cursor: "pointer",
+//                 }}
+//                 size={32}
+//                 icon={<CloseOutlined style={{ color: "#1f2937" }} />}
+//                 onClick={() => setIsEditorOpen(false)}
+//               />
+//               <div className="flex items-center gap-2">
+//                 {nodeConfig[selectedNode.type]?.icon}
+//                 <span className="text-lg font-medium text-gray-800">
+//                   {selectedNode.data.label}
+//                 </span>
+//               </div>
+//             </div>
+//           )
+//         }
+//         placement="right"
+//         onClose={() => setIsEditorOpen(false)}
+//         open={isEditorOpen}
+//         width={450}
+//         className="custom-drawer"
+//         styles={{
+//           header: {
+//             background:
+//               "linear-gradient(to right, #f3e7e9, rgb(171, 178, 195))",
+//             borderBottom: "1px solid #e5e7eb",
+//             padding: "0px 16px",
+//             fontWeight: "600",
+//             color: "#1f2937",
+//           },
+//           body: {
+//             background: "linear-gradient(to right, #f9f7f8, #e2e8f0)",
+//             padding: "24px",
+//             height: "100%",
+//             color: "#1f2937",
+//           },
+//         }}
+//       >
+//         {selectedNode && (
+//           <div className="space-y-6">
+//             <NodeEditor
+//               node={selectedNode}
+//               onUpdate={(newData) => updateNodeData(selectedNode.id, newData)}
+//               onDelete={() => {
+//                 onNodeDelete(selectedNode.id);
+//                 setIsEditorOpen(false);
+//               }}
+//             />
+//           </div>
+//         )}
+//       </Drawer>
+//     </div>
+//   );
+// };
+
+// export default FlowBuilder;

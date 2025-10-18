@@ -1,0 +1,1 @@
+import"./index-CptTvvyG.js";import"./react-vendor-CQjCwfSp.js";import{d as o}from"./vendor-BL1KawVR.js";o.span.withConfig({displayName:"StyledBreadcrumbItem",componentId:"sc-1tpfrrc-0"})(["color:",";font-weight:",";"],o=>o.isLast?"#495057":"#738580",o=>o.isLast?"bold":"normal");

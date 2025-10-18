@@ -1,0 +1,480 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Loading spinner animation - updated */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fix content duplication issues */
+.app-content {
+  overflow: hidden;
+  position: relative;
+}
+
+.ant-tabs-content-holder {
+  overflow: visible !important;
+}
+
+/* Ensure single page rendering */
+[data-testid="tab-panel"] {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* ===== PHASE 1: GLOBAL FOUNDATION ===== */
+
+/* A. Root Configuration */
+:root {
+  /* WhatsApp Business Professional Color Palette */
+  --primary: #25D366;    /* WhatsApp Green */
+  --secondary: #128C7E;  /* WhatsApp Teal */
+  --background: #F8F9FA; /* Light Gray Background */
+  --card-bg: #FFFFFF;    /* Pure White Cards */
+  --border: #E1E8ED;     /* Light Gray Borders */
+  --text-primary: #2C3E50;   /* Dark Gray Text */
+  --text-secondary: #6B7280; /* Medium Gray Text */
+  --text-muted: #9CA3AF;      /* Light Gray Text */
+  --success: #10B981;    /* Success Green */
+  --error: #EF4444;      /* Error Red */
+  --warning: #F59E0B;    /* Warning Amber */
+  
+  /* Typography */
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light;
+  
+  /* Optimization */
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* B. Base Elements */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  height: 100vh; /* Fix: Constrain to viewport */
+  max-height: 100vh; /* Fix: Prevent growing */
+  overflow: hidden; /* Fix: Prevent scroll */
+  background-color: var(--background);
+}
+
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif !important;
+  background-color: var(--background) !important;
+  color: var(--text-primary) !important;
+  height: 100vh; /* Fix: Use height instead of min-height */
+  max-height: 100vh; /* Fix: Prevent body from growing */
+  overflow: hidden; /* Fix: Prevent body scroll */
+  transition: none; /* Remove all theme transitions */
+}
+
+/* Fix: Root div must also be constrained */
+#root {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+/* C. Global Component Classes */
+@layer components {
+  .card-base {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200;
+    padding: 1.5rem;
+  }
+  
+  .btn-primary {
+    @apply bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium;
+    transition: all 0.2s ease-in-out;
+    border: none;
+    min-height: 40px; /* Standard button height */
+    font-size: 14px;
+  }
+
+  .btn-secondary {
+    @apply bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg font-medium;
+    transition: all 0.2s ease-in-out;
+    min-height: 40px; /* Standard button height */
+    font-size: 14px;
+  }
+  
+  .input-base {
+    @apply border border-gray-300 rounded-lg px-3 py-2 text-gray-900 bg-white;
+    @apply focus:ring-2 focus:ring-green-500 focus:border-transparent;
+    @apply placeholder-gray-500;
+    transition: all 0.2s ease-in-out;
+  }
+  
+  .text-heading {
+    @apply text-2xl font-semibold text-gray-900;
+  }
+  
+  .text-subheading {
+    @apply text-lg font-medium text-gray-700;
+  }
+  
+  .text-body {
+    @apply text-sm text-gray-600;
+  }
+  
+  .text-caption {
+    @apply text-xs text-gray-500;
+  }
+}
+
+/* ===== LIGHT AND DARK THEME SUPPORT ===== */
+/* Light Theme (default) */
+.app-container,
+.app-container.light {
+  background: var(--background) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Dark Theme */
+.app-container.dark {
+  --background: #1a1a1a !important;
+  --card-bg: #2d2d2d !important;
+  --border: #404040 !important;
+  --text-primary: #ffffff !important;
+  --text-secondary: #b0b0b0 !important;
+  --text-muted: #808080 !important;
+
+  background: var(--background) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Inherit color for nested elements */
+.app-container * {
+  color: inherit;
+}
+
+/* ===== PROFESSIONAL FORM ELEMENTS ===== */
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 30px var(--card-bg) inset !important;
+  box-shadow: 0 0 0 30px var(--card-bg) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+}
+
+input:-moz-autofill {
+  background-color: var(--card-bg) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 0 0 30px var(--card-bg) inset;
+}
+
+/* ===== ANT DESIGN OVERRIDES ===== */
+.ant-layout {
+  background: var(--background) !important;
+}
+
+.ant-layout-header {
+  background: var(--card-bg) !important;
+  border-bottom: 1px solid var(--border) !important;
+  height: 64px !important;
+  line-height: 64px !important;
+  padding: 0 24px !important;
+}
+
+.ant-layout-content {
+  background: var(--background) !important;
+}
+
+.ant-card {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+.ant-card-head {
+  background: var(--card-bg) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.ant-card-head-title {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.ant-btn {
+  min-height: 40px !important; /* Standard button height */
+  font-size: 14px !important;
+  padding: 8px 16px !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-btn-primary {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: white !important;
+}
+
+.ant-btn-primary:hover {
+  background: #1db954 !important;
+  border-color: #1db954 !important;
+  box-shadow: 0 2px 4px rgba(37, 211, 102, 0.2) !important;
+}
+
+.ant-btn-default:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+.ant-input,
+.ant-select-selector,
+.ant-picker {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  border-radius: 6px !important;
+}
+
+.ant-input:focus,
+.ant-input-focused,
+.ant-select-focused .ant-select-selector,
+.ant-picker:focus,
+.ant-picker-focused {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.1) !important;
+}
+
+.ant-table {
+  background: var(--card-bg) !important;
+}
+
+.ant-table-thead > tr > th {
+  background: #F9FAFB !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  font-weight: 600 !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: rgba(37, 211, 102, 0.05) !important;
+  cursor: pointer;
+}
+
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: rgba(37, 211, 102, 0.1) !important;
+}
+
+/* Menu highlighting */
+.ant-menu-item-selected {
+  background: var(--primary) !important;
+  color: white !important;
+}
+
+.ant-menu-item:hover {
+  background: rgba(37, 211, 102, 0.1) !important;
+}
+
+.ant-menu-item-active {
+  background: rgba(37, 211, 102, 0.15) !important;
+}
+
+.ant-modal {
+  background: var(--card-bg) !important;
+}
+
+.ant-modal-header {
+  background: var(--card-bg) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.ant-modal-title {
+  color: var(--text-primary) !important;
+}
+
+.ant-modal-body {
+  background: var(--card-bg) !important;
+  color: var(--text-primary) !important;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.ant-modal-footer {
+  background: var(--card-bg) !important;
+  border-top: 1px solid var(--border) !important;
+}
+
+/* ===== NOTIFICATION STYLING ===== */
+.ant-notification {
+  background: var(--card-bg) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ===== SCROLLBAR STYLING ===== */
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 3px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* Professional Chat Scrollbar */
+.thin-chat-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.thin-chat-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-chat-scrollbar::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 6px;
+}
+
+.thin-chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* ===== PROFESSIONAL ANIMATIONS ===== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Professional hover effects */
+.card-hover {
+  transition: all 0.2s ease-in-out;
+}
+
+.card-hover:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+/* ===== WHATSAPP BUSINESS SPECIFIC ===== */
+.whatsapp-green {
+  color: var(--primary) !important;
+}
+
+.whatsapp-bg {
+  background-color: var(--primary) !important;
+}
+
+.status-online {
+  color: var(--success) !important;
+}
+
+.status-offline {
+  color: #6B7280 !important;
+}
+
+/* Message Status Icons */
+.message-sent {
+  color: #9CA3AF;
+}
+
+.message-delivered {
+  color: #6B7280;
+}
+
+.message-read {
+  color: var(--primary);
+}
+
+/* ===== RESPONSIVE UTILITIES ===== */
+@media (max-width: 768px) {
+  .card-base {
+    padding: 1rem;
+  }
+  
+  .btn-primary,
+  .btn-secondary {
+    min-height: 44px; /* Touch-friendly */
+  }
+}
+
+/* ===== DARK THEME ANT DESIGN COMPONENTS ===== */
+.app-container.dark .ant-layout,
+.app-container.dark .ant-layout-header,
+.app-container.dark .ant-layout-content {
+  background: var(--background) !important;
+  color: var(--text-primary) !important;
+}
+
+.app-container.dark .ant-card,
+.app-container.dark .ant-menu,
+.app-container.dark .ant-tabs,
+.app-container.dark .ant-modal {
+  background: var(--card-bg) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+}
+
+/* Force professional styling */
+* {
+  box-shadow: none !important;
+}
+
+.card-base,
+.ant-card {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+/* ===== ACCESSIBILITY ===== */
+:focus {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+button:focus,
+.btn-primary:focus,
+.btn-secondary:focus {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+/* High contrast for readability */
+.text-contrast {
+  color: var(--text-primary) !important;
+  font-weight: 500;
+}

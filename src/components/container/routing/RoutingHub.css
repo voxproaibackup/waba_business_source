@@ -1,0 +1,97 @@
+.routing-hub-container {
+  padding: 24px;
+  background: #f5f5f5;
+  min-height: calc(100vh - 64px);
+}
+
+.routing-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.routing-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1890ff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.routing-stats {
+  margin-bottom: 24px;
+}
+
+.routing-stats .ant-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.routing-tabs-container {
+  background: white;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-height: 600px;
+}
+
+.routing-tabs-container .ant-tabs-nav {
+  margin-bottom: 24px;
+}
+
+.routing-tabs-container .ant-tabs-tab {
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.routing-tabs-container .ant-tabs-tab-active {
+  background: #e6f7ff;
+  border-radius: 8px 8px 0 0;
+}
+
+.routing-tab-content {
+  min-height: 500px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .routing-hub-container {
+    padding: 16px;
+  }
+
+  .routing-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .routing-header h2 {
+    font-size: 20px;
+  }
+}
+
+/* Dark Mode Support */
+.dark .routing-hub-container {
+  background: #141414;
+}
+
+.dark .routing-header {
+  background: #1f1f1f;
+}
+
+.dark .routing-tabs-container {
+  background: #1f1f1f;
+  border-color: #303030;
+}
+
+.dark .routing-tabs-container .ant-tabs-tab-active {
+  background: #111b26;
+}

@@ -1,0 +1,360 @@
+/* Corporate Sidebar Styles */
+.corporate-sidebar {
+  background: linear-gradient(135deg, #1a365d 0%, #2d4a6b 100%) !important;
+  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15) !important;
+  border-right: none !important;
+  position: sticky !important;
+  top: 0 !important;
+  height: 100vh !important;
+  z-index: 999 !important;
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  padding: 24px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+.role-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.role-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.role-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.role-title {
+  color: white !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+}
+
+.role-subtitle {
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 500 !important;
+}
+
+.tenant-info {
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.tenant-name {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  display: block !important;
+}
+
+/* Collapsed Role Indicator */
+.role-indicator-collapsed {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.role-icon-small {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.role-icon-small:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Sidebar Menu */
+.sidebar-menu {
+  flex: 1;
+  padding: 16px 8px;
+  overflow-y: auto;
+}
+
+.corporate-menu {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Menu Items */
+.corporate-menu .ant-menu-item {
+  border-radius: 12px !important;
+  margin: 4px 8px !important;
+  padding: 8px 16px !important;
+  height: 48px !important;
+  line-height: 32px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+  border: 1px solid transparent !important;
+}
+
+.corporate-menu .ant-menu-item:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  transform: translateX(4px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+.corporate-menu .ant-menu-item-selected {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+.corporate-menu .ant-menu-item-selected::after {
+  display: none !important;
+}
+
+/* Submenu Items */
+.corporate-menu .ant-menu-submenu {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.corporate-menu .ant-menu-submenu > .ant-menu-submenu-title {
+  border-radius: 12px !important;
+  margin: 4px 8px !important;
+  padding: 8px 16px !important;
+  height: 48px !important;
+  line-height: 32px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 600 !important;
+  transition: all 0.3s ease !important;
+  border: 1px solid transparent !important;
+}
+
+.corporate-menu .ant-menu-submenu > .ant-menu-submenu-title:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  transform: translateX(4px) !important;
+}
+
+.corporate-menu .ant-menu-submenu-open > .ant-menu-submenu-title {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: white !important;
+}
+
+/* Submenu Dropdown */
+.corporate-menu .ant-menu-submenu .ant-menu {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 8px !important;
+  margin: 4px 8px !important;
+  padding: 8px 0 !important;
+}
+
+.corporate-menu .ant-menu-submenu .ant-menu-item {
+  margin: 2px 8px !important;
+  padding-left: 32px !important;
+  border-radius: 8px !important;
+  height: 40px !important;
+  line-height: 24px !important;
+  font-size: 14px !important;
+}
+
+.corporate-menu .ant-menu-submenu .ant-menu-item:hover {
+  transform: translateX(8px) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Menu Icons */
+.corporate-menu .anticon {
+  font-size: 18px !important;
+  margin-right: 12px !important;
+  color: inherit !important;
+}
+
+/* Collapsed Menu Styles */
+.corporate-menu.ant-menu-inline-collapsed {
+  width: 80px !important;
+}
+
+.corporate-menu.ant-menu-inline-collapsed .ant-menu-item {
+  padding: 8px 20px !important;
+  text-align: center !important;
+}
+
+.corporate-menu.ant-menu-inline-collapsed .ant-menu-submenu > .ant-menu-submenu-title {
+  padding: 8px 20px !important;
+  text-align: center !important;
+}
+
+.corporate-menu.ant-menu-inline-collapsed .anticon {
+  margin-right: 0 !important;
+  font-size: 20px !important;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+.footer-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.status-text {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  margin-left: 8px !important;
+}
+
+/* Badge Customization */
+.sidebar-footer .ant-badge {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.sidebar-footer .ant-badge-dot {
+  background-color: #25D366 !important;
+  box-shadow: 0 0 8px rgba(37, 211, 102, 0.6) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Scrollbar Customization */
+.sidebar-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-menu::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .corporate-sidebar {
+    position: fixed !important;
+    z-index: 1001 !important;
+  }
+  
+  .sidebar-header {
+    padding: 16px 12px;
+  }
+  
+  .role-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  
+  .role-title {
+    font-size: 14px !important;
+  }
+  
+  .role-subtitle {
+    font-size: 11px !important;
+  }
+}
+
+/* Animation Effects */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.corporate-menu .ant-menu-item,
+.corporate-menu .ant-menu-submenu > .ant-menu-submenu-title {
+  animation: slideInLeft 0.3s ease !important;
+}
+
+/* Hover Effects */
+.corporate-menu .ant-menu-item::before,
+.corporate-menu .ant-menu-submenu > .ant-menu-submenu-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  background: #25D366;
+  border-radius: 0 2px 2px 0;
+  transform: translateY(-50%);
+  transition: height 0.3s ease;
+}
+
+.corporate-menu .ant-menu-item-selected::before,
+.corporate-menu .ant-menu-item:hover::before {
+  height: 60%;
+}
+
+/* Custom Tooltip for Collapsed State */
+.ant-tooltip {
+  z-index: 1002 !important;
+}
+
+.ant-tooltip .ant-tooltip-inner {
+  background: rgba(26, 54, 93, 0.95) !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+}
+
+.ant-tooltip .ant-tooltip-arrow::before {
+  background: rgba(26, 54, 93, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}

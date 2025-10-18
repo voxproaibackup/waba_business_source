@@ -1,0 +1,225 @@
+/* Corporate Layout Styles */
+.corporate-layout {
+  min-height: 100vh !important;
+  background-color: var(--gray-50, #f7fafc) !important;
+  font-family: var(--font-primary, 'Inter', 'Segoe UI', sans-serif) !important;
+}
+
+/* Loading spinner styles */
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  font-size: 18px;
+  color: #1a365d;
+  font-weight: 500;
+}
+
+/* Enhanced corporate dashboard styles */
+.corporate-dashboard {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  margin: 20px 0;
+}
+
+.dashboard-title {
+  color: #1a365d !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  margin-bottom: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.dashboard-subtitle {
+  color: #666 !important;
+  font-size: 16px !important;
+  margin-bottom: 40px !important;
+}
+
+.stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 20px !important;
+  margin-top: 30px !important;
+}
+
+.stat-card {
+  padding: 24px !important;
+  border-radius: 12px !important;
+  text-align: center !important;
+  color: white !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.stat-card h3 {
+  margin: 0 0 12px 0 !important;
+  color: white !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+.stat-card p {
+  margin: 0 !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
+}
+
+.stat-card.messages {
+  background: linear-gradient(135deg, #1a365d, #4299e1) !important;
+}
+
+.stat-card.chats {
+  background: linear-gradient(135deg, #25D366, #128C7E) !important;
+}
+
+.stat-card.contacts {
+  background: linear-gradient(135deg, #4299e1, #2d4a6b) !important;
+}
+
+/* Corporate Menu Styles */
+.corporate-layout .ant-menu.ant-menu-dark {
+  background: transparent !important;
+}
+
+.corporate-layout .ant-menu-item {
+  border-radius: 8px !important;
+  margin: 4px 8px !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: all 0.3s ease !important;
+}
+
+.corporate-layout .ant-menu-item:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: white !important;
+  transform: translateX(4px) !important;
+}
+
+.corporate-layout .ant-menu-item-selected {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  font-weight: 600 !important;
+}
+
+.corporate-layout .ant-menu-item-selected::after {
+  display: none !important;
+}
+
+.corporate-layout .ant-menu-item .anticon {
+  font-size: 16px !important;
+  margin-right: 12px !important;
+}
+
+.corporate-main-layout {
+  background-color: var(--gray-50) !important;
+  transition: all 0.3s ease !important;
+}
+
+.corporate-content {
+  background-color: var(--gray-50) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: calc(100vh - 64px) !important;
+  overflow-y: auto !important;
+}
+
+.content-wrapper {
+  padding: 24px !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  background-color: var(--gray-50) !important;
+  min-height: calc(100vh - 64px - 48px) !important;
+}
+
+/* Ensure smooth transitions */
+.corporate-layout .ant-layout-sider {
+  transition: all 0.3s ease !important;
+}
+
+.corporate-layout .ant-layout-sider-collapsed {
+  flex: 0 0 80px !important;
+  max-width: 80px !important;
+  min-width: 80px !important;
+  width: 80px !important;
+}
+
+/* Content area adjustments when sidebar is collapsed */
+.corporate-layout .ant-layout-sider-collapsed + .corporate-main-layout {
+  margin-left: 0 !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding: 16px !important;
+  }
+  
+  .corporate-layout .ant-layout-sider {
+    position: fixed !important;
+    z-index: 1001 !important;
+    height: 100vh !important;
+  }
+  
+  .corporate-main-layout {
+    margin-left: 0 !important;
+  }
+}
+
+/* Override default Ant Design layout styles */
+.corporate-layout .ant-layout,
+.corporate-layout .ant-layout-header,
+.corporate-layout .ant-layout-content,
+.corporate-layout .ant-layout-sider {
+  background: transparent !important;
+}
+
+/* Ensure proper scrolling */
+.corporate-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.corporate-content::-webkit-scrollbar-track {
+  background: var(--gray-100);
+  border-radius: 4px;
+}
+
+.corporate-content::-webkit-scrollbar-thumb {
+  background: var(--gray-400);
+  border-radius: 4px;
+}
+
+.corporate-content::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-500);
+}
+
+/* Loading and Animation States */
+.content-wrapper.loading {
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.content-wrapper.loaded {
+  opacity: 1;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

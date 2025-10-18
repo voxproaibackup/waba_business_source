@@ -1,0 +1,13 @@
+.custom-tabs .ant-tabs-nav .ant-tabs-tab {
+  color: rgb(178, 174, 174) !important; /* Set tab label text color to white */
+}
+/* Style for active tab label */
+.custom-tabs .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
+  color: white !important; /* Ensure active tab text is white */
+  border-bottom: 2px solid green !important; /* Set green underline for active tab */
+}
+
+/* Style for tabs on hover */
+.custom-tabs .ant-tabs-nav .ant-tabs-tab:hover {
+  color: rgb(47, 94, 31) !important;
+}

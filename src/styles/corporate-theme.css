@@ -1,0 +1,525 @@
+/* ===================================
+   WHATSAPP BUSINESS - CORPORATE THEME
+   Modern, Professional, Consistent Design
+   =================================== */
+
+:root {
+  /* Corporate Color Palette */
+  --primary-color: #1a365d;          /* Deep navy blue - professional */
+  --primary-light: #2d4a6b;         /* Lighter navy for hover states */
+  --primary-dark: #0f2234;          /* Darker navy for depth */
+  --secondary-color: #4299e1;       /* Professional blue for accents */
+  --accent-color: #25D366;          /* WhatsApp green for brand elements */
+  --success-color: #38a169;         /* Success green */
+  --warning-color: #ed8936;         /* Warning orange */
+  --error-color: #e53e3e;           /* Error red */
+  
+  /* Neutral Colors */
+  --white: #ffffff;
+  --gray-50: #f7fafc;
+  --gray-100: #edf2f7;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e0;
+  --gray-400: #a0aec0;
+  --gray-500: #718096;
+  --gray-600: #4a5568;
+  --gray-700: #2d3748;
+  --gray-800: #1a202c;
+  --gray-900: #171923;
+  
+  /* Typography */
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  
+  /* Spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Global Styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-primary) !important;
+  color: var(--gray-700) !important;
+  background-color: var(--gray-50) !important;
+  line-height: 1.5 !important;
+}
+
+/* ===================================
+   LAYOUT COMPONENTS
+   =================================== */
+
+/* App Container */
+.app-container {
+  background-color: var(--gray-50) !important;
+  min-height: 100vh !important;
+}
+
+/* Main Layout */
+.ant-layout {
+  background-color: var(--gray-50) !important;
+}
+
+.ant-layout-header {
+  background-color: var(--white) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-bottom: 1px solid var(--gray-200) !important;
+  padding: 0 var(--spacing-6) !important;
+  height: 64px !important;
+  line-height: 64px !important;
+}
+
+.ant-layout-sider {
+  background-color: var(--white) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-right: 1px solid var(--gray-200) !important;
+}
+
+.ant-layout-content {
+  background-color: var(--gray-50) !important;
+  padding: var(--spacing-6) !important;
+}
+
+/* ===================================
+   NAVIGATION & MENU
+   =================================== */
+
+/* Side Menu */
+.ant-menu {
+  background-color: transparent !important;
+  border-right: none !important;
+  font-family: var(--font-primary) !important;
+}
+
+.ant-menu-item {
+  border-radius: var(--radius-md) !important;
+  margin: var(--spacing-1) var(--spacing-3) !important;
+  color: var(--gray-600) !important;
+  font-weight: 500 !important;
+  height: 48px !important;
+  line-height: 48px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-menu-item:hover {
+  background-color: var(--gray-100) !important;
+  color: var(--primary-color) !important;
+}
+
+.ant-menu-item-selected {
+  background-color: var(--primary-color) !important;
+  color: var(--white) !important;
+}
+
+.ant-menu-item-selected::after {
+  display: none !important;
+}
+
+.ant-menu-item-icon {
+  font-size: 1.25rem !important;
+  margin-right: var(--spacing-3) !important;
+}
+
+/* Submenu */
+.ant-menu-submenu-title {
+  color: var(--gray-600) !important;
+  font-weight: 600 !important;
+  border-radius: var(--radius-md) !important;
+  margin: var(--spacing-1) var(--spacing-3) !important;
+  height: 48px !important;
+  line-height: 48px !important;
+}
+
+.ant-menu-submenu-title:hover {
+  background-color: var(--gray-100) !important;
+  color: var(--primary-color) !important;
+}
+
+/* ===================================
+   BUTTONS
+   =================================== */
+
+.ant-btn {
+  border-radius: var(--radius-md) !important;
+  font-weight: 500 !important;
+  font-family: var(--font-primary) !important;
+  transition: all 0.2s ease !important;
+  height: 40px !important;
+  padding: 0 var(--spacing-4) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--spacing-2) !important;
+}
+
+.ant-btn-primary {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--white) !important;
+}
+
+.ant-btn-primary:hover,
+.ant-btn-primary:focus {
+  background-color: var(--primary-light) !important;
+  border-color: var(--primary-light) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.ant-btn-default {
+  background-color: var(--white) !important;
+  border-color: var(--gray-300) !important;
+  color: var(--gray-700) !important;
+}
+
+.ant-btn-default:hover,
+.ant-btn-default:focus {
+  border-color: var(--primary-color) !important;
+  color: var(--primary-color) !important;
+  transform: translateY(-1px) !important;
+}
+
+.ant-btn-danger {
+  background-color: var(--error-color) !important;
+  border-color: var(--error-color) !important;
+}
+
+/* ===================================
+   CARDS & CONTAINERS
+   =================================== */
+
+.ant-card {
+  background-color: var(--white) !important;
+  border: 1px solid var(--gray-200) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-card:hover {
+  box-shadow: var(--shadow-md) !important;
+  transform: translateY(-1px) !important;
+}
+
+.ant-card-head {
+  background-color: var(--gray-50) !important;
+  border-bottom: 1px solid var(--gray-200) !important;
+  padding: var(--spacing-4) var(--spacing-6) !important;
+}
+
+.ant-card-head-title {
+  color: var(--gray-800) !important;
+  font-weight: 600 !important;
+  font-size: var(--font-size-lg) !important;
+}
+
+.ant-card-body {
+  padding: var(--spacing-6) !important;
+}
+
+/* ===================================
+   FORMS & INPUTS
+   =================================== */
+
+.ant-form-item-label > label {
+  color: var(--gray-700) !important;
+  font-weight: 500 !important;
+  font-size: var(--font-size-sm) !important;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector {
+  border-radius: var(--radius-md) !important;
+  border-color: var(--gray-300) !important;
+  background-color: var(--white) !important;
+  color: var(--gray-700) !important;
+  font-family: var(--font-primary) !important;
+  height: 40px !important;
+  padding: var(--spacing-3) var(--spacing-4) !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-input:focus,
+.ant-input-affix-wrapper:focus,
+.ant-input-affix-wrapper-focused,
+.ant-select-focused .ant-select-selector {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 2px rgba(26, 54, 93, 0.1) !important;
+}
+
+/* ===================================
+   TABLES
+   =================================== */
+
+.ant-table {
+  background-color: var(--white) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.ant-table-thead > tr > th {
+  background-color: var(--gray-50) !important;
+  color: var(--gray-700) !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--gray-200) !important;
+  padding: var(--spacing-4) var(--spacing-4) !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--gray-100) !important;
+  padding: var(--spacing-4) var(--spacing-4) !important;
+  color: var(--gray-600) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: var(--gray-50) !important;
+}
+
+/* ===================================
+   TABS
+   =================================== */
+
+.ant-tabs {
+  color: var(--gray-600) !important;
+}
+
+.ant-tabs-nav {
+  background-color: var(--white) !important;
+  border-bottom: 1px solid var(--gray-200) !important;
+  margin-bottom: var(--spacing-6) !important;
+}
+
+.ant-tabs-tab {
+  padding: var(--spacing-4) var(--spacing-6) !important;
+  color: var(--gray-600) !important;
+  font-weight: 500 !important;
+  border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
+  transition: all 0.2s ease !important;
+  margin-right: var(--spacing-2) !important;
+}
+
+.ant-tabs-tab:hover {
+  color: var(--primary-color) !important;
+  background-color: var(--gray-50) !important;
+}
+
+.ant-tabs-tab-active {
+  color: var(--primary-color) !important;
+  background-color: var(--white) !important;
+  border-bottom: 2px solid var(--primary-color) !important;
+}
+
+.ant-tabs-ink-bar {
+  background-color: var(--primary-color) !important;
+  height: 2px !important;
+}
+
+/* ===================================
+   BADGES & TAGS
+   =================================== */
+
+.ant-badge-count {
+  background-color: var(--primary-color) !important;
+  color: var(--white) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.ant-tag {
+  border-radius: var(--radius-sm) !important;
+  font-weight: 500 !important;
+  font-size: var(--font-size-xs) !important;
+  padding: var(--spacing-1) var(--spacing-2) !important;
+}
+
+/* ===================================
+   MODALS & DRAWERS
+   =================================== */
+
+.ant-modal-content {
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden !important;
+  box-shadow: var(--shadow-xl) !important;
+}
+
+.ant-modal-header {
+  background-color: var(--gray-50) !important;
+  border-bottom: 1px solid var(--gray-200) !important;
+  padding: var(--spacing-6) !important;
+}
+
+.ant-modal-title {
+  color: var(--gray-800) !important;
+  font-weight: 600 !important;
+  font-size: var(--font-size-lg) !important;
+}
+
+.ant-modal-body {
+  padding: var(--spacing-6) !important;
+}
+
+.ant-modal-footer {
+  background-color: var(--gray-50) !important;
+  border-top: 1px solid var(--gray-200) !important;
+  padding: var(--spacing-4) var(--spacing-6) !important;
+}
+
+/* ===================================
+   NOTIFICATIONS & ALERTS
+   =================================== */
+
+.ant-notification {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.ant-alert {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid !important;
+  font-family: var(--font-primary) !important;
+}
+
+.ant-alert-success {
+  background-color: rgba(56, 161, 105, 0.1) !important;
+  border-color: var(--success-color) !important;
+  color: var(--success-color) !important;
+}
+
+.ant-alert-warning {
+  background-color: rgba(237, 137, 54, 0.1) !important;
+  border-color: var(--warning-color) !important;
+  color: var(--warning-color) !important;
+}
+
+.ant-alert-error {
+  background-color: rgba(229, 62, 62, 0.1) !important;
+  border-color: var(--error-color) !important;
+  color: var(--error-color) !important;
+}
+
+/* ===================================
+   CUSTOM UTILITIES
+   =================================== */
+
+.corporate-gradient {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+.text-secondary {
+  color: var(--secondary-color) !important;
+}
+
+.bg-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.bg-secondary {
+  background-color: var(--secondary-color) !important;
+}
+
+.shadow-custom {
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.border-primary {
+  border-color: var(--primary-color) !important;
+}
+
+.rounded-corporate {
+  border-radius: var(--radius-lg) !important;
+}
+
+/* ===================================
+   RESPONSIVE DESIGN
+   =================================== */
+
+@media (max-width: 768px) {
+  .ant-layout-content {
+    padding: var(--spacing-4) !important;
+  }
+  
+  .ant-card-body {
+    padding: var(--spacing-4) !important;
+  }
+  
+  .ant-tabs-tab {
+    padding: var(--spacing-3) var(--spacing-4) !important;
+  }
+}
+
+/* ===================================
+   ANIMATIONS
+   =================================== */
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease !important;
+}
+
+.hover-lift {
+  transition: all 0.2s ease !important;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* ===================================
+   DARK MODE SUPPORT (Optional)
+   =================================== */
+
+@media (prefers-color-scheme: dark) {
+  .app-container.dark {
+    --gray-50: #1a202c;
+    --gray-100: #2d3748;
+    --gray-200: #4a5568;
+    --white: #2d3748;
+    color: #e2e8f0 !important;
+    background-color: #1a202c !important;
+  }
+}

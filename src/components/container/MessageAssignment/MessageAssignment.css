@@ -1,0 +1,149 @@
+.message-assignment-container {
+  padding: 24px;
+  background: #f5f5f5;
+  min-height: calc(100vh - 64px);
+}
+
+.assignment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.assignment-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #1890ff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.assignment-stats {
+  margin-bottom: 24px;
+}
+
+.assignment-stats .ant-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.unassigned-messages-list,
+.assigned-messages-list {
+  background: transparent;
+}
+
+.message-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.message-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.message-meta {
+  flex: 1;
+}
+
+.phone-number {
+  font-weight: 600;
+  font-size: 14px;
+  color: #262626;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.timestamp {
+  font-size: 12px;
+  color: #8c8c8c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.message-content {
+  margin-top: 12px;
+}
+
+.message-content p {
+  margin-top: 8px;
+  margin-bottom: 0;
+  color: #595959;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.loading-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background: white;
+  border-radius: 8px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .message-assignment-container {
+    padding: 16px;
+  }
+
+  .assignment-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .assignment-header h2 {
+    font-size: 20px;
+  }
+}
+
+/* Dark Mode Support */
+.dark .message-assignment-container {
+  background: #141414;
+}
+
+.dark .assignment-header {
+  background: #1f1f1f;
+}
+
+.dark .message-card {
+  background: #1f1f1f;
+  border-color: #303030;
+}
+
+.dark .phone-number {
+  color: #e8e8e8;
+}
+
+.dark .message-content p {
+  color: #a6a6a6;
+}
+
+.dark .loading-spinner {
+  background: #1f1f1f;
+}
