@@ -149,25 +149,77 @@ const ChatFooter = ({
   };
 
   const handleSendTemplate = () => {
+    // Build components array based on template structure
+    const components = [];
+
+    // Handle HEADER component with media or text parameters
+    const headerComponent = selectedTemplate?.components?.find(c => c.type === "HEADER");
+    if (headerComponent) {
+      if (headerComponent.format === "TEXT" && headerComponent.text && Object.keys(headerInputs).length > 0) {
+        // Text header with variables
+        const headerParams = Object.entries(headerInputs).map(([key, value]) => ({
+          type: "text",
+          text: value || ""
+        }));
+        if (headerParams.length > 0) {
+          components.push({
+            type: "header",
+            parameters: headerParams
+          });
+        }
+      } else if (["IMAGE", "VIDEO", "DOCUMENT"].includes(headerComponent.format)) {
+        // Media header - would need media ID from user (not implemented in current UI)
+        // Skip for now as UI doesn't support media header parameter input
+      }
+    }
+
+    // Handle BODY component with text parameters
+    const bodyComponent = selectedTemplate?.components?.find(c => c.type === "BODY");
+    if (bodyComponent && bodyComponent.text && Object.keys(inputs).length > 0) {
+      const bodyParams = Object.entries(inputs).map(([key, value]) => ({
+        type: "text",
+        text: value || ""
+      }));
+      if (bodyParams.length > 0) {
+        components.push({
+          type: "body",
+          parameters: bodyParams
+        });
+      }
+    }
+
+    // Build language code in WhatsApp format (e.g., en_US, en, es_MX)
+    let languageCode = selectedTemplate?.language;
+    if (languageCode && !languageCode.includes('_')) {
+      // If language is just 'en', keep it as is
+      languageCode = languageCode.toLowerCase();
+    }
+
     const formData = {
       messaging_product: "whatsapp",
-      recipient_type: "individual",
       to: contact?.phone_number,
       type: "template",
-      //template: selectedTemplate,
       template: {
         name: selectedTemplate?.name,
         language: {
-          code: selectedTemplate?.language,
+          code: languageCode || "en",
         },
+        components: components
       },
+      conversation_type: "marketing" // Default to marketing, can be utility or authentication
     };
-    console.log(formData, "this is for sending template");
+
+    console.log("📤 Sending template:", formData);
     dispatch(startGetWhatsAppSendTemplate(formData)).then((result) => {
       if (result.meta.requestStatus === "fulfilled") {
+        console.log("✅ Template sent successfully");
         //dispatch(startGetWhatsAppMsgList({ msgFrom: contact.phone_number }));
         onClose();
         setSelectedTemplate(null);
+        setInputs({});
+        setHeaderInputs({});
+      } else if (result.meta.requestStatus === "rejected") {
+        console.error("❌ Failed to send template:", result.error || result.payload);
       }
     });
   };
@@ -924,9 +976,7 @@ const ChatFooter = ({
                 loading={templateSendLoad}
                 onClick={handleSendTemplate}
                 disabled={
-                  Object.keys(inputs).length > 0 ||
-                  docOrImageCheckFunc(selectedTemplate) ||
-                  !contact
+                  !contact || !selectedTemplate
                 }
               >
                 Send Template

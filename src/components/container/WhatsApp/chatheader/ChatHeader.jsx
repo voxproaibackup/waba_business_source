@@ -55,12 +55,12 @@ const HeaderContainer = styled.div`
   }
 `;
 
-// Contact Status Indicator
+// Contact Status Indicator - Dynamic color based on online status
 const StatusIndicator = styled.div`
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: ${WhatsAppTheme.accent};
+  background: ${props => props.$isOnline ? WhatsAppTheme.accent : '#95a5a6'};
   border: 2px solid white;
   position: absolute;
   bottom: 2px;
@@ -191,7 +191,7 @@ const ChatHeader = ({ contact, key, addExpired, updateChatPage }) => {
                   }}
                   icon={<UserOutlined style={{ fontSize: '20px' }} />}
                 />
-                <StatusIndicator />
+                <StatusIndicator $isOnline={contact?.is_online === 1} />
               </div>
             </Tooltip>
 
@@ -222,11 +222,29 @@ const ChatHeader = ({ contact, key, addExpired, updateChatPage }) => {
               >
                 <WhatsAppOutlined />
                 {contact?.phone_number && `+${contact.phone_number}`}
-                <Badge
-                  status="success"
-                  text="Online"
-                  style={{ color: WhatsAppTheme.light, fontSize: '11px' }}
-                />
+                {contact?.is_online === 1 ? (
+                  <Badge
+                    status="success"
+                    text="Online"
+                    style={{ color: WhatsAppTheme.light, fontSize: '11px' }}
+                  />
+                ) : contact?.last_seen ? (
+                  <span style={{ color: WhatsAppTheme.light, fontSize: '11px', marginLeft: '4px' }}>
+                    Last seen {new Date(contact.last_seen).toLocaleString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                      hour12: true
+                    })}
+                  </span>
+                ) : (
+                  <Badge
+                    status="default"
+                    text="Offline"
+                    style={{ color: WhatsAppTheme.light, fontSize: '11px' }}
+                  />
+                )}
               </Typography.Text>
             </div>
           </Space>

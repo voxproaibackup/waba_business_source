@@ -481,30 +481,30 @@ const MessageItem = ({
                 >
                   {dayjs.unix(msg?.timestamp).format("hh:mm A")}
                 </Typography.Text>
-                {msg?.msgFrom !== contact?.phone_number && (
+                {msg?.msg_from !== contact?.phone_number && (
                   <>
-                    {msg?.msgStatus === "read" ? (
+                    {msg?.msg_status?.toLowerCase() === "read" ? (
                       <BiCheckDouble
                         style={{
                           fontSize: "1.2rem",
                           color: "#4dabf7",
                         }}
                       />
-                    ) : msg?.msgStatus === "delivered" ? (
+                    ) : msg?.msg_status?.toLowerCase() === "delivered" ? (
                       <BiCheckDouble
                         style={{
                           fontSize: "1.2rem",
                           color: "gray",
                         }}
                       />
-                    ) : msg?.msgStatus === "sent" ? (
+                    ) : msg?.msg_status?.toLowerCase() === "sent" ? (
                       <BiCheck
                         style={{
                           fontSize: "1.2rem",
                           color: "gray",
                         }}
                       />
-                    ) : msg?.msgStatus === "failed" ? (
+                    ) : msg?.msg_status?.toLowerCase() === "failed" ? (
                       <MdError
                         style={{
                           fontSize: "1.2rem",
