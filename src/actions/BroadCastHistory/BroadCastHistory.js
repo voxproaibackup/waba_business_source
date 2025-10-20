@@ -316,6 +316,63 @@ export const startRestoreBroadCast = createAsyncThunk(
   }
 );
 
+// Duplicate broadcast campaign
+export const startDuplicateBroadCast = createAsyncThunk(
+  "duplicate/BroadCast",
+  async (id, { rejectWithValue }) => {
+    const Api = `${url}/broadcasts/${id}/duplicate`;
+    try {
+      const response = await axios.post(Api, {}, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Duplicate broadcast error:", error.response?.data);
+      return rejectWithValue(error.response?.data || "Failed to duplicate campaign");
+    }
+  }
+);
+
+// Start broadcast campaign
+export const startBroadCastCampaign = createAsyncThunk(
+  "start/BroadCast",
+  async (id, { rejectWithValue }) => {
+    const Api = `${url}/broadcasts/${id}/start`;
+    try {
+      const response = await axios.post(Api, {}, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Start broadcast error:", error.response?.data);
+      return rejectWithValue(error.response?.data || "Failed to start campaign");
+    }
+  }
+);
+
+// Pause broadcast campaign
+export const startPauseBroadCast = createAsyncThunk(
+  "pause/BroadCast",
+  async (id, { rejectWithValue }) => {
+    const Api = `${url}/broadcasts/${id}/pause`;
+    try {
+      const response = await axios.post(Api, {}, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Pause broadcast error:", error.response?.data);
+      return rejectWithValue(error.response?.data || "Failed to pause campaign");
+    }
+  }
+);
+
 const initialState = {
   BroadCastList: null,
   BroadCastListLoad: false,
@@ -344,6 +401,9 @@ const initialState = {
   deletedBroadCastListLoad: false,
   restoreBroadCastLoad: false,
   permanentBroadCastDeleteLoad: false,
+  duplicateLoad: false,
+  startLoad: false,
+  pauseLoad: false,
 };
 
 const BroadCastHistory = createSlice({
@@ -519,19 +579,43 @@ const BroadCastHistory = createSlice({
       .addCase(startGetBroadCastHistoryFileCount.rejected, (state, action) => {
         state.getCountLoad = false;
         state.error = action.error.message;
+      })
+      // Duplicate broadcast
+      .addCase(startDuplicateBroadCast.pending, (state) => {
+        state.duplicateLoad = true;
+        state.error = null;
+      })
+      .addCase(startDuplicateBroadCast.fulfilled, (state, action) => {
+        state.duplicateLoad = false;
+      })
+      .addCase(startDuplicateBroadCast.rejected, (state, action) => {
+        state.duplicateLoad = false;
+        state.error = action.error.message;
+      })
+      // Start broadcast
+      .addCase(startBroadCastCampaign.pending, (state) => {
+        state.startLoad = true;
+        state.error = null;
+      })
+      .addCase(startBroadCastCampaign.fulfilled, (state, action) => {
+        state.startLoad = false;
+      })
+      .addCase(startBroadCastCampaign.rejected, (state, action) => {
+        state.startLoad = false;
+        state.error = action.error.message;
+      })
+      // Pause broadcast
+      .addCase(startPauseBroadCast.pending, (state) => {
+        state.pauseLoad = true;
+        state.error = null;
+      })
+      .addCase(startPauseBroadCast.fulfilled, (state, action) => {
+        state.pauseLoad = false;
+      })
+      .addCase(startPauseBroadCast.rejected, (state, action) => {
+        state.pauseLoad = false;
+        state.error = action.error.message;
       });
-    // .addCase(startGetBroadCastHistoryFileList.pending, (state) => {
-    //   state.fileListLoad = true;
-    //   state.error = null;
-    // })
-    // .addCase(startGetBroadCastHistoryFileList.fulfilled, (state, action) => {
-    //   state.fileListLoad = false;
-    //   state.getFileList = action.payload;
-    // })
-    // .addCase(startGetBroadCastHistoryFileList.rejected, (state, action) => {
-    //   state.fileListLoad = false;
-    //   state.error = action.error.message;
-    // });
   },
 });
 export const { resetState } = BroadCastHistory.actions;

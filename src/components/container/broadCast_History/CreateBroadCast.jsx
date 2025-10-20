@@ -49,7 +49,7 @@ import {
 import img from "/whatsApp.png";
 import Draggable from "react-draggable";
 import ContactListReports from "../user/Contacts/ContactListReports";
-import { UnorderedListOutlined } from "@ant-design/icons";
+import { ListAltOutlined } from "@mui/icons-material";
 import { FaReply } from "react-icons/fa";
 const { Option } = Select;
 const { TabPane } = Tabs;
@@ -155,7 +155,7 @@ export default function CreateBroadCast() {
     setFormData({ ...formData, broadcastType: allValues?.BroadcastType });
   };
   const handleTemplate = (id) => {
-    const data = whatsApptemplates?.data?.find((e) => {
+    const data = whatsApptemplates?.wabaTemplate?.find((e) => {
       return e.name == id;
     });
     settemplate(data?.name);
@@ -436,24 +436,14 @@ export default function CreateBroadCast() {
                 >
                   <Select
                     disabled={state?.key?.id}
-                    placeholder="Select an Approved Template"
+                    placeholder="Select a Broadcast Type"
                     onChange={(value) => {
                       handleTemplate(value);
                     }}
-                    loading={whatsAppTemplatesLoad}
-                    notFoundContent={
-                      whatsAppTemplatesLoad ?
-                      "Loading templates..." :
-                      "No approved templates found. Please create and approve templates first."
-                    }
                   >
-                    {whatsApptemplates?.data
-                      ?.filter((template) => template.status === "APPROVED")
-                      ?.map((template) => (
-                        <Option key={template.id} value={template.name}>
-                          {template.name} ({template.category})
-                        </Option>
-                      ))}
+                    {whatsApptemplates?.wabaTemplate?.map((e) => {
+                      return <Option value={e?.name}>{e?.name}</Option>;
+                    })}
                   </Select>
                 </Form.Item>
               )}
@@ -820,7 +810,7 @@ export default function CreateBroadCast() {
                   textAlign: "left",
                   color: "#fff",
                 }}
-                extra={<UnorderedListOutlined style={{ color: "#fff" }} />}
+                extra={<ListAltOutlined style={{ color: "#fff" }} />}
               >
                 <ContactListReports broadCastId={broadCastId} />
               </Card>

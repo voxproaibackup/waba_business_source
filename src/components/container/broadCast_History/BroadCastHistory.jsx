@@ -56,15 +56,16 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   startGetBroadCastList,
   startGetDeleteBroadCaste,
+  startGetTotalCount,
+  startGetBroadCastTotalCount,
+  startDuplicateBroadCast,
+  startBroadCastCampaign,
+  startPauseBroadCast,
 } from "../../../actions/BroadCastHistory/BroadCastHistory";
 import ViewReports from "./ViewReports";
 import TicketsPieChart from "../../common/charts/pi";
 import { FaChartPie } from "react-icons/fa";
 import showNotification from "../../common/SuccessSnac/Notification";
-import {
-  startGetTotalCount,
-  startGetBroadCastTotalCount,
-} from "../../../actions/BroadCastHistory/BroadCastHistory";
 import { FaCheckDouble } from "react-icons/fa";
 import { FcDeleteDatabase } from "react-icons/fc";
 
@@ -149,22 +150,52 @@ export default function BroadCastHistory({ templates }) {
           Chart
         </Typography.Text>
       </Menu.Item>
-      {/* <Menu.Item
+      <Menu.Item
         style={{
           display: "flex",
           alignItems: "center",
           fontWeight: "bold",
           justifyContent: "start",
         }}
-        // onClick={() => {
-        //   navigate("/ManageBroadCast", { state: { key: row } });
-        // }}
+        onClick={() => handleDuplicate(row)}
       >
-        <DeleteOutlined style={{ marginRight: 8, color: "red" }} />
+        <CopyOutlined style={{ marginRight: 8, color: "#5f3dc4" }} />
         <Typography.Text type="secondary" style={{ fontSize: "12px" }}>
-          Delete
+          Duplicate
         </Typography.Text>
-      </Menu.Item> */}
+      </Menu.Item>
+      {row.status === 'draft' || row.status === 'scheduled' || row.status === 'paused' ? (
+        <Menu.Item
+          style={{
+            display: "flex",
+            alignItems: "center",
+            fontWeight: "bold",
+            justifyContent: "start",
+          }}
+          onClick={() => handleStart(row)}
+        >
+          <PlayCircleOutlined style={{ marginRight: 8, color: "#25D366" }} />
+          <Typography.Text type="secondary" style={{ fontSize: "12px" }}>
+            Start
+          </Typography.Text>
+        </Menu.Item>
+      ) : null}
+      {row.status === 'sending' ? (
+        <Menu.Item
+          style={{
+            display: "flex",
+            alignItems: "center",
+            fontWeight: "bold",
+            justifyContent: "start",
+          }}
+          onClick={() => handlePause(row)}
+        >
+          <PauseCircleOutlined style={{ marginRight: 8, color: "#fa8c16" }} />
+          <Typography.Text type="secondary" style={{ fontSize: "12px" }}>
+            Pause
+          </Typography.Text>
+        </Menu.Item>
+      ) : null}
     </Menu>
   );
   const [formData, setFormData] = useState({
@@ -251,6 +282,75 @@ export default function BroadCastHistory({ templates }) {
           type: "success",
           message: "Success",
           description: "BroadCast Deleted Successfully",
+        });
+      }
+    });
+  };
+
+  const handleDuplicate = (row) => {
+    dispatch(startDuplicateBroadCast(row.id)).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        showNotification({
+          type: "success",
+          message: "Success",
+          description: "Campaign duplicated successfully",
+        });
+        // Refresh the list
+        dispatch(startGetBroadCastList({
+          targetChannel: formData?.targetChannel || "",
+          ...tableParams,
+        }));
+      } else {
+        showNotification({
+          type: "error",
+          message: "Error",
+          description: res.payload?.message || "Failed to duplicate campaign",
+        });
+      }
+    });
+  };
+
+  const handleStart = (row) => {
+    dispatch(startBroadCastCampaign(row.id)).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        showNotification({
+          type: "success",
+          message: "Success",
+          description: "Campaign started successfully",
+        });
+        // Refresh the list
+        dispatch(startGetBroadCastList({
+          targetChannel: formData?.targetChannel || "",
+          ...tableParams,
+        }));
+      } else {
+        showNotification({
+          type: "error",
+          message: "Error",
+          description: res.payload?.message || "Failed to start campaign",
+        });
+      }
+    });
+  };
+
+  const handlePause = (row) => {
+    dispatch(startPauseBroadCast(row.id)).then((res) => {
+      if (res.meta.requestStatus === "fulfilled") {
+        showNotification({
+          type: "success",
+          message: "Success",
+          description: "Campaign paused successfully",
+        });
+        // Refresh the list
+        dispatch(startGetBroadCastList({
+          targetChannel: formData?.targetChannel || "",
+          ...tableParams,
+        }));
+      } else {
+        showNotification({
+          type: "error",
+          message: "Error",
+          description: res.payload?.message || "Failed to pause campaign",
         });
       }
     });
