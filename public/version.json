@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0-fixed",
+  "build_time": "2025-11-02T01:20:00Z",
+  "features": {
+    "target_audience_options": 3,
+    "has_all_contacts_option": false,
+    "default_target": "manual"
+  }
+}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>LocalStorage Test</title></head>
+<body>
+<h1>Testing LocalStorage Access</h1>
+<div id="result"></div>
+<script>
+try {
+  localStorage.setItem('test', 'working');
+  document.getElementById('result').innerHTML = '<p style="color: green;">✅ localStorage is WORKING!</p>';
+  localStorage.removeItem('test');
+} catch(e) {
+  document.getElementById('result').innerHTML = '<p style="color: red;">❌ localStorage BLOCKED: ' + e.message + '</p>';
+}
+</script>
+</body>
+</html>
