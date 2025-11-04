@@ -1,3 +1,38 @@
+/**
+ * ============================================================================
+ * UPLOAD CONTACTS COMPONENT
+ * ============================================================================
+ *
+ * PURPOSE:
+ * This component handles uploading contacts to a broadcast campaign after it's created.
+ * It supports multiple upload methods: Contact Lists, Manual Entry, and CSV File Upload.
+ *
+ * KEY FEATURES:
+ * 1. Contact List Selection - Choose from existing contact groups
+ * 2. CSV File Upload - Bulk upload contacts from Excel/CSV files
+ * 3. Template Mapping - Map template variables to contact data
+ * 4. Real-time Sync - Syncs uploaded contacts with broadcast campaign
+ *
+ * WORKFLOW:
+ * 1. User creates broadcast campaign → gets broadCastId
+ * 2. Component enables after broadCastId is available
+ * 3. User selects upload method (Contact List or CSV)
+ * 4. User maps template variables if template is selected
+ * 5. Contacts are uploaded and mapped to broadcast
+ * 6. ContactListReports shows upload status and statistics
+ *
+ * COMPONENT PROPS:
+ * @param {number} broadCastId - Broadcast campaign ID (from CreateBroadCast)
+ * @param {object} selectedTemplate - Selected WhatsApp template object
+ *
+ * INTEGRATION POINTS:
+ * - Redux Actions: startGetBroadCasteMapping, startGetContatcsNameList
+ * - Backend API: POST /api/v1/broadcasts/add (contact mapping)
+ * - Child Components: TemplateInputs (variable mapping)
+ *
+ * ============================================================================
+ */
+
 import React, { useState, useEffect } from "react";
 import {
   Select,
@@ -29,20 +64,29 @@ import {
 } from "../../common/styles/GlobalStyles";
 import { startGetBroadCasteMapping } from "../../../actions/BroadCastHistory/BroadCastHistory";
 import showNotification from "../../common/SuccessSnac/Notification";
+
 const { TabPane } = Tabs;
 const { Option } = Select;
+
+/**
+ * UPLOAD CONTACTS MAIN COMPONENT
+ * Manages contact upload for broadcast campaigns
+ */
 export default function UploadContacts({ broadCastId, selectedTemplate }) {
+  // ========== FORM & NAVIGATION ==========
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [contactsType, setContactsType] = useState("contactList");
-  const [temp, setTemp] = useState("");
-  const contacts = useSelector((state) => {
-    return state.BroadCastHistory.contacts;
-  });
-  const [contact, setContact] = useState("");
-  const addLoad = useSelector((state) => state.Contacts.addload);
-  const contactsList = useSelector((state) => state.Contacts.namesList);
+
+  // ========== LOCAL STATE ==========
+  const [contactsType, setContactsType] = useState("contactList"); // Upload method: "contactList" or "manualuploading"
+  const [temp, setTemp] = useState(""); // Selected template object
+  const [contact, setContact] = useState(""); // Selected contact list ID
+
+  // ========== REDUX STATE ==========
+  const contacts = useSelector((state) => state.BroadCastHistory.contacts); // All broadcast contacts
+  const addLoad = useSelector((state) => state.Contacts.addload); // Loading state for adding contacts
+  const contactsList = useSelector((state) => state.Contacts.namesList); // Available contact groups/lists
   // const onFinish = (values) => {
   //   const wabadata = { ...values };
   //   delete wabadata.contactsType;
@@ -180,22 +224,41 @@ export default function UploadContacts({ broadCastId, selectedTemplate }) {
   }, [contactsType]);
   return (
     <Card
-      title={"Contacts Uploading"}
+      title={
+        <Space direction="vertical" size={0}>
+          <div style={{ fontSize: "16px", fontWeight: "bold" }}>📤 Contacts Uploading</div>
+          <div style={{ fontSize: "12px", fontWeight: "normal", opacity: 0.9 }}>
+            {broadCastId
+              ? "Upload contacts to your broadcast campaign"
+              : "⚠️ Create broadcast first to enable contact upload"}
+          </div>
+        </Space>
+      }
       style={{ textAlign: "center" }}
-      headStyle={{ background: " #2d654d", textAlign: "left", color: "#fff" }}
+      headStyle={{ background: " #2d654d", textAlign: "left", color: "#fff", minHeight: "70px" }}
       extra={<UploadOutlined style={{ color: "#fff", fontSize: "20px" }} />}
     >
       <Flex
         className="thin-scrollbar"
         style={{ maxHeight: "72vh", overflowY: "auto" }}
       >
+        {/*
+          ============================================================
+          CONTACTS UPLOAD FORM
+          ============================================================
+          - Disabled until broadCastId is available (campaign created)
+          - Supports two upload methods:
+            1. Contact List: Select from existing contact groups
+            2. Manual Upload: CSV file upload with Excel support
+          - Template variable mapping for personalization
+          ============================================================
+        */}
         <Form
           form={form}
           name="uploadContacts"
           onFinish={onFinish}
           onValuesChange={onValuesChange}
           autoComplete="off"
-          // size="small"
           disabled={!broadCastId}
           initialValues={{
             contactsType: "contactList",

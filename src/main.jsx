@@ -44,22 +44,29 @@ const ChatBot = lazy(() => import("./components/container/chatbot/ModernChatBot.
 const AccountSetting = lazy(() => import("./components/container/accountsetting/ModernSettings.jsx"));
 const WhatsAppTemplateEditor = lazy(() => import("./components/container/Template/ModernTemplates.jsx"));
 const BroadCastHistory = lazy(() =>
+  import("./components/container/broadCast_History/ModernBroadcast.jsx")
+);
+const LegacyBroadCastHistory = lazy(() =>
   import("./components/container/broadCast_History/BroadCastHistory.jsx")
 );
 const ModernBotCreate = lazy(() => import("./components/container/botcreation/ModernBotCreate.jsx"));
+const BotBuilderHub = lazy(() => import("./components/container/botcreation/BotBuilderHub.jsx"));
+const WorkingFlowBuilder = lazy(() => import("./components/container/botcreation/WorkingFlowBuilder.jsx"));
 const WhatsAppChatbotBuilder = lazy(() => import("./components/container/routing/Routing.jsx"));
 
 // Additional sub-components
 const CreateBroadCast = lazy(() => import("./components/container/broadCast_History/CreateBroadCast.jsx"));
-const ScheduledBroadCast = lazy(() => import("./components/container/broadCast_History/ScheduledBroadCasts.jsx"));
+const ScheduledBroadCast = lazy(() => import("./components/container/broadCast_History/CreateBroadCast.jsx"));
 const ManageTemplate = lazy(() => import("./components/container/Template/Edit.jsx"));
 const AddUsers = lazy(() => import("./components/container/user/AddUser.jsx"));
 const EditUser = lazy(() => import("./components/container/user/EditUser.jsx"));
 const Users = lazy(() => import("./components/container/user/ModernUsers.jsx"));
 const UserList = lazy(() => import("./components/container/user/ModernUsers.jsx"));
 const ContactCreate = lazy(() => import("./components/container/user/Contacts/ContactCreate.jsx"));
-const ManageMediaLibrary = lazy(() => import("./components/container/MediaLibrary/LibraryList.jsx"));
-const ManageTemplateMediaLibrary = lazy(() => import("./components/container/TemplateMedia/LibraryList.jsx"));
+const ModernContacts = lazy(() => import("./components/container/user/Contacts/ModernContacts.jsx"));
+const ModernTeams = lazy(() => import("./components/container/user/Teams/ModernTeams.jsx"));
+const ManageMediaLibrary = lazy(() => import("./components/container/MediaLibrary/ModernMediaLibrary.jsx"));
+const ManageTemplateMediaLibrary = lazy(() => import("./components/container/TemplateMedia/ModernTemplateMediaLibrary.jsx"));
 const DeletedList = lazy(() => import("./components/container/TemplateMedia/DeletedList.jsx"));
 const MediaDeletedList = lazy(() => import("./components/container/MediaLibrary/DeletedList.jsx"));
 const ContactsDeletedList = lazy(() => import("./components/container/user/Contacts/DeletedList.jsx"));
@@ -77,10 +84,14 @@ const QuickReplies = lazy(() => import("./components/container/QuickReplies/Quic
 const TemplateMediaLibrary = lazy(() => import("./components/container/TemplateMediaLibrary/TemplateMediaLibrary.jsx"));
 const UserRoles = lazy(() => import("./components/container/UserRoles/UserRoles.jsx"));
 const CallLogs = lazy(() => import("./components/container/CallLogs/CallLogs.jsx"));
+const TenantBillingDashboard = lazy(() => import("./components/container/billing/TenantBillingDashboard.jsx"));
 const LoginDetails = lazy(() => import("./components/container/LoginDetails/LoginDetails.jsx"));
 const OTPManagement = lazy(() => import("./components/container/OTPManagement/OTPManagement.jsx"));
 const MessageStatus = lazy(() => import("./components/container/MessageStatus/MessageStatus.jsx"));
 const SystemLogs = lazy(() => import("./components/container/SystemLogs/SystemLogs.jsx"));
+const FlowReports = lazy(() => import("./components/container/reports/FlowReports.jsx"));
+const RoutingHubReports = lazy(() => import("./components/container/reports/RoutingHubReports.jsx"));
+const BroadcastReports = lazy(() => import("./components/container/reports/BroadcastReports.jsx"));
 
 // Simple routes
 const routes = [
@@ -169,12 +180,32 @@ const routes = [
     ],
   },
   {
+    path: "/legacyBroadCastHistory",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <LegacyBroadCastHistory />,
+      },
+    ],
+  },
+  {
     path: "/botcreation",
     element: <App />,
     children: [
       {
         index: true,
-        element: <ModernBotCreate />,
+        element: <BotBuilderHub />,
+      },
+    ],
+  },
+  {
+    path: "/botcreation/flow-builder/:botId",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <WorkingFlowBuilder />,
       },
     ],
   },
@@ -199,12 +230,42 @@ const routes = [
     ],
   },
   {
+    path: "/app/users",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <Users />,
+      },
+    ],
+  },
+  {
+    path: "/billing",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <TenantBillingDashboard />,
+      },
+    ],
+  },
+  {
     path: "/contacts",
     element: <App />,
     children: [
       {
         index: true,
-        element: <ContactCreate />,
+        element: <ModernContacts />,
+      },
+    ],
+  },
+  {
+    path: "/teams",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <ModernTeams />,
       },
     ],
   },
@@ -489,6 +550,36 @@ const routes = [
     ],
   },
   {
+    path: "/flow-reports",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <FlowReports />,
+      },
+    ],
+  },
+  {
+    path: "/routing-hub-reports",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <RoutingHubReports />,
+      },
+    ],
+  },
+  {
+    path: "/broadcast-reports",
+    element: <App />,
+    children: [
+      {
+        index: true,
+        element: <BroadcastReports />,
+      },
+    ],
+  },
+  {
     path: "/app",
     element: <App />,
     children: [
@@ -497,12 +588,16 @@ const routes = [
         element: <ModernDashboard />,
       },
       {
-        path: "whatsapp", 
+        path: "whatsapp",
         element: <Index />,
       },
       {
         path: "whatsapp/contacts",
         element: <WhatsAppContacts />,
+      },
+      {
+        path: "chat-summary",
+        element: <ChatSummary />,
       },
     ],
   },

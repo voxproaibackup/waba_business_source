@@ -31,6 +31,7 @@ import { MdEmojiEmotions } from "react-icons/md";
 import { IoMdRemoveCircle } from "react-icons/io";
 import { startgetFiles } from "../../../actions/TemplateMedia/TemplateMedia";
 import { startGetFlowList } from "../../../actions/whatsApp/Flows";
+import WhatsAppAPI from "../../../services/api/whatsappAPI";
 import { FaImage, FaVideo, FaFileAlt, FaReply } from "react-icons/fa";
 import { MdOutlinePermMedia } from "react-icons/md";
 import EmptyPage from "../../common/pages/Empty";
@@ -173,19 +174,49 @@ const ManageTemplate = ({}) => {
       dispatch(startGetWhatsAppTemplateDetails({ wabaTemplateId: id?.id }));
     }
   }, [id]);
-  const getList = useSelector(
-    (state) => state.TemplateMediaUploading?.getList || []
-  );
+
+  // Template Media state (replaces Redux)
   const [media, setMedia] = useState([]);
+  const [templateMediaList, setTemplateMediaList] = useState([]);
+  const [loadingMedia, setLoadingMedia] = useState(false);
+
+  // Fetch template media from API
+  const fetchTemplateMedia = async () => {
+    try {
+      setLoadingMedia(true);
+      console.log('🔍 Loading template media for template creation...');
+
+      const response = await WhatsAppAPI.templateMedia.getAll({
+        page: 1,
+        perPage: 100, // Get all media for selection
+      });
+
+      if (response.success) {
+        setTemplateMediaList(response.data || []);
+        console.log('✅ Template media loaded:', response.data?.length || 0, 'files');
+      }
+    } catch (error) {
+      console.error('❌ Error loading template media:', error);
+    } finally {
+      setLoadingMedia(false);
+    }
+  };
+
+  // Filter media by selected mediaType
   useEffect(() => {
-    const data = getList?.filter((item) => {
-      return (
-        item?.type?.toUpperCase() ===
-        form.getFieldValue("mediaType")?.toUpperCase()
-      );
+    const selectedType = form.getFieldValue("mediaType");
+    if (!selectedType || !templateMediaList.length) {
+      setMedia([]);
+      return;
+    }
+
+    const filtered = templateMediaList.filter((item) => {
+      return item?.type?.toUpperCase() === selectedType?.toUpperCase();
     });
-    setMedia(data);
-  }, [form.getFieldValue("mediaType")]);
+
+    console.log('🎯 Filtered media by type:', selectedType, '→', filtered.length, 'files');
+    setMedia(filtered);
+  }, [form.getFieldValue("mediaType"), templateMediaList]);
   useEffect(() => {
     setMediaFiles("");
     setMediaUrl("");
@@ -203,7 +234,8 @@ const ManageTemplate = ({}) => {
         return component;
       }),
     }));
-    dispatch(startgetFiles());
+    // Load template media from API instead of Redux
+    fetchTemplateMedia();
     form.setFieldsValue({
       media: "",
     });
@@ -1880,17 +1912,16 @@ const ManageTemplate = ({}) => {
           </Card>
         </Col>
         <Col span={9} style={{ textAlign: "center" }}>
-          <Card
+          <div
             style={{
-              position: "fixed",
-              background: `url(${pic}) no-repeat center center`,
-              height: "80%",
-              width: "35%",
-              backgroundSize: "cover",
+              position: "sticky",
+              top: "20px",
+              maxHeight: "calc(100vh - 40px)",
+              overflowY: "auto",
             }}
           >
             <View data={data} />
-          </Card>
+          </div>
         </Col>
       </Row>
       <Modal
@@ -1936,7 +1967,11 @@ const ManageTemplate = ({}) => {
       >
         <input type="file" id="fileInput" style={{ display: "none" }} />
         {showMediaLibrary &&
-          (media.length > 0 ? (
+          (loadingMedia ? (
+            <Flex justify="center" align="center" style={{ minHeight: "200px" }}>
+              <Spin size="large" tip="Loading template media..." />
+            </Flex>
+          ) : media.length > 0 ? (
             <div
               style={{
                 display: "grid",

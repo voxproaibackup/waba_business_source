@@ -128,7 +128,7 @@ export const retryWebhookEvent = createAsyncThunk(
 export const getPhoneNumbers = createAsyncThunk(
   "phoneNumbers/getAll",
   async (_, { rejectWithValue }) => {
-    const Api = `${url}/phone-numbers`;
+    const Api = `${url}/communication/whatsapp/phone-numbers`;
     try {
       const response = await axios.get(Api, {
         headers: {
@@ -146,7 +146,7 @@ export const getPhoneNumbers = createAsyncThunk(
 export const registerPhoneNumber = createAsyncThunk(
   "phoneNumbers/register",
   async ({ phoneNumber, verificationCode }, { rejectWithValue }) => {
-    const Api = `${url}/phone-numbers/register`;
+    const Api = `${url}/communication/whatsapp/phone-numbers`;
     try {
       const response = await axios.post(Api, {
         phone_number: phoneNumber,

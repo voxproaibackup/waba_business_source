@@ -285,9 +285,15 @@ const ModernMenuBar = () => {
     {
       key: "1",
       label: "Dashboard",
-      route: "/dashboard",
+      route: "#",
       icon: <TbLayoutDashboardFilled />,
       description: "View analytics and insights",
+      subItems: [
+        { route: "/dashboard", label: "Dashboard", key: "1-1" },
+        { route: "/flow-reports", label: "Flow Reports", key: "1-2" },
+        { route: "/routing-hub-reports", label: "Routing Hub Reports", key: "1-3" },
+        { route: "/broadcast-reports", label: "Broadcast Reports", key: "1-4" },
+      ],
     },
     {
       key: "2",
@@ -326,8 +332,8 @@ const ModernMenuBar = () => {
       icon: "🤖",
       description: "Configure chat automation",
       subItems: [
-        { route: "/botcreation", label: "Bot Management", key: "5-1" },
-        { route: "/chatbot", label: "Legacy Bot Creation", key: "5-2" },
+        { route: "/app/bots", label: "Bot Management", key: "5-1" },
+        { route: "/app/botbuilder", label: "Bot Automation", key: "5-2" },
         { route: "/intents", label: "Intents", key: "5-3" },
       ],
     },
@@ -354,6 +360,7 @@ const ModernMenuBar = () => {
       subItems: [
         { route: "/users", label: "Users", key: "6-1" },
         { route: "/contacts", label: "Contacts", key: "6-2" },
+        { route: "/teams", label: "Teams", key: "6-3" },
       ],
     },
     {

@@ -97,13 +97,7 @@ const mainRoutes = [
       },
       {
         path: "/app/media-library",
-        element: <AgentLayout />,
-        children: [
-          {
-            index: true,
-            element: <ManageMediaLibrary />,
-          },
-        ],
+        element: <ManageMediaLibrary />,
       },
       {
         path: "/app/agent-logs",
@@ -145,7 +139,7 @@ const mainRoutes = [
       },
       {
         path: "/app/bots",
-        element: <ModernBotCreate />,
+        element: <BotBuilderHub />,
       },
       {
         path: "/app/botcreate",
@@ -178,10 +172,6 @@ const mainRoutes = [
       {
         path: "/app/users",
         element: <Users />,
-      },
-      {
-        path: "/app/media-library",
-        element: <ManageMediaLibrary />,
       },
       {
         path: "/app/template-media-library",

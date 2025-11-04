@@ -1318,7 +1318,7 @@ const ChatFooter = ({
           </Col>
         </Row>
       </AntdModal>
-      {console.log(selectedTemplate, "this is Templateeeee")}
+      {/* REMOVED: Debug spam - {console.log(selectedTemplate, "this is Templateeeee")} */}
     </>
   );
 };

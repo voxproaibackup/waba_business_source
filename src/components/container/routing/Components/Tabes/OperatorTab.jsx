@@ -150,9 +150,9 @@ const OperatorAssignment = ({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-[600px] overflow-y-auto thin-scrollbar p-3">
           {operatorCards.map((operator, index) => (
           <Card
-            key={index}
+            key={operator.id || index}
             className={`relative group hover:shadow-xl transition-all duration-300 border-0 shadow-md ${
-              isItemSelected("operator", index)
+              isItemSelected("operator", operator.id)
                 ? "ring-2 ring-green-900 bg-blue-50"
                 : "hover:bg-white"
             }`}
@@ -162,12 +162,13 @@ const OperatorAssignment = ({
             {/* Checkbox */}
             <div className="absolute top-4 left-4 z-10">
               <Checkbox
-                checked={isItemSelected("operator", index)}
+                checked={isItemSelected("operator", operator.id)}
                 onChange={() =>
                   handleCheckboxChange(
                     "operator",
-                    index,
-                    !isItemSelected("operator", index)
+                    operator.id,
+                    !isItemSelected("operator", operator.id),
+                    operator.name  // ← Added operator name for display
                   )
                 }
                 className="scale-110"

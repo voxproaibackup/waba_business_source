@@ -97,7 +97,7 @@ const DocumentTab = ({ handleCheckboxChange, isItemSelected, mapping }) => {
     // Update parent component checkboxes
     selected.forEach((doc) => {
       if (!isItemSelected("doc", doc.mediaId)) {
-        handleCheckboxChange("doc", doc.mediaId, true);
+        handleCheckboxChange("doc", doc.mediaId, true, doc.title || doc.fileName, doc.link);  // ← Added document link for preview
       }
     });
 

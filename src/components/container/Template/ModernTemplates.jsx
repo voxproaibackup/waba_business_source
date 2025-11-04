@@ -244,9 +244,13 @@ const ModernTemplates = () => {
       console.log('Templates API response:', response);
 
       // Handle the API response structure correctly
-      const templates = response.data?.data || response.data || [];
-      console.log('Extracted templates:', templates);
-      setTemplates(templates);
+      const templatesData = response.data?.data || response.data || {};
+      console.log('Extracted templates:', templatesData);
+
+      // Extract templates array from the response
+      const templates = templatesData.templates || templatesData || [];
+      console.log('Final templates array:', Array.isArray(templates) ? templates.length : 0, 'templates');
+      setTemplates(Array.isArray(templates) ? templates : []);
     } catch (error) {
       console.error('Error fetching templates:', error);
       setTemplates([]); // Keep templates empty on error, will show empty state

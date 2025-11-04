@@ -167,7 +167,10 @@ const IceBreakersManager = ({ botId, botName }) => {
         {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'Content-Type': 'application/json',
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           }
         }
       );
@@ -196,7 +199,10 @@ const IceBreakersManager = ({ botId, botName }) => {
         {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'Content-Type': 'application/json',
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           }
         }
       );
@@ -230,7 +236,10 @@ const IceBreakersManager = ({ botId, botName }) => {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'Content-Type': 'application/json',
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           }
         }
       );
@@ -262,7 +271,9 @@ const IceBreakersManager = ({ botId, botName }) => {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'X-Tenant-ID': localStorage.getItem('tenant_id')
+          'X-Tenant-ID': localStorage.getItem('tenant_id'),
+          'X-User-ID': localStorage.getItem('userId'),
+          'X-User-Role': localStorage.getItem('role') || 'admin'
         },
         body: JSON.stringify({
           ...values,
@@ -309,7 +320,9 @@ const IceBreakersManager = ({ botId, botName }) => {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           },
           body: JSON.stringify({
             ...iceBreaker,

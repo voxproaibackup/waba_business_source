@@ -54,8 +54,7 @@ const ChatBot = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <Layout className="bg-gray-50">
-        {/* COMMENTED: Professional Sidebar - Bot Automation */}
-        {/* <Sider
+        <Sider
           width={280}
           className="bg-white border-r border-gray-200 fixed left-0 top-16 h-screen z-10 overflow-y-auto"
         >
@@ -175,7 +174,7 @@ const ChatBot = () => {
               </div>
             </div>
           </div>
-        </Sider> */}
+        </Sider>
         <Layout>
           <Content className="ml-70 bg-gray-50 overflow-y-auto" style={{ height: "calc(100vh - 64px)" }}>
             {/* Render appropriate component based on active key */}

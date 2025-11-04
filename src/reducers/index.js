@@ -7,6 +7,7 @@ import MediaUploading from "../actions/MediaUploading/MediaUploading";
 import themeSlice from "../actions/theme/theme";
 import BroadCastHistory from "../actions/BroadCastHistory/BroadCastHistory";
 import chatSlice from "../actions/whatsApp/chat";
+import agentChatSlice from "../actions/whatsApp/agentChat"; // NEW: Agent-specific chat
 import QuickReplay from "../actions/QuickReplay/QuickReplay";
 import Remark from "../actions/Remarks/Remarks";
 import Contacts from "../actions/Contacts/Contacts";
@@ -20,12 +21,14 @@ import BotActions from "../actions/whatsApp/BotActions";
 import EnhancedBotActions from "../actions/whatsApp/EnhancedBotActions";
 import AgentActions from "../actions/whatsApp/AgentActions";
 import whatsappMessagesSlice from "../actions/whatsApp/MessageActions";
+import webhookDataSlice from "../actions/whatsApp/WebhookActions";
 const reducers = combineReducers({
   AuthSlice,
   errorSlice,
   UsersSlice,
   WhatsApp,
   chatSlice,
+  agentChat: agentChatSlice,
   MediaUploading,
   themeSlice,
   BroadCastHistory,
@@ -42,5 +45,6 @@ const reducers = combineReducers({
   enhancedBots: EnhancedBotActions,
   AgentActions,
   whatsappMessages: whatsappMessagesSlice,
+  webhookData: webhookDataSlice,
 });
 export default reducers;

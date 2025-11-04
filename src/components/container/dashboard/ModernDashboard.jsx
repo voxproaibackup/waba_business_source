@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getChatSummary, getLiveConversations, getBillingDashboard, getAnalyticsReport } from "../../../actions/whatsApp/DashboardActions";
 import WhatsAppAPI from "../../../services/api/whatsappAPI";
+import BroadcastSummaryTable from "../broadCast_History/BroadcastSummaryTable";
 
 const { Title, Text } = Typography;
 
@@ -559,6 +560,13 @@ const ModernDashboard = () => {
               </Button>
             </div>
           </div>
+        </Col>
+      </Row>
+
+      {/* Broadcast Summary & Reports Section */}
+      <Row gutter={[24, 24]} className="mt-6">
+        <Col xs={24}>
+          <BroadcastSummaryTable />
         </Col>
       </Row>
     </div>

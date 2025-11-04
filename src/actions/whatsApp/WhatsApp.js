@@ -27,16 +27,21 @@ export const startGetWhatsAppTemplates = createAsyncThunk(
     // const Api = `https://graph.facebook.com/v21.0/567157349810932/message_templates`;
     const Api = `${url}/message-templates`;
     try {
+      console.log("=== REDUX FETCHING TEMPLATES ===");
+      console.log("API:", Api);
+      console.log("Params:", formData);
       const response = await axios.get(Api, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         params: formData,
       });
-      console.log(response.data, "res");
+      console.log("REDUX Templates Response:", response.data);
+      console.log("REDUX Success:", response.data.success);
+      console.log("REDUX Data count:", response.data.data?.length || 0);
       return response.data;
     } catch (error) {
-      console.log(error, "err");
+      console.error("REDUX Error fetching templates:", error);
       return rejectWithValue(error.response?.data || "An error occurred");
     }
   }
@@ -312,7 +317,25 @@ const WhatsApp = createSlice({
       })
       .addCase(startGetWhatsAppTemplates.fulfilled, (state, action) => {
         state.whatsAppTemplatesLoad = false;
-        state.whatsAppTemplates = action.payload;
+        // Handle both old and new API response formats
+        let templates = [];
+        if (action.payload?.data?.templates) {
+          // New format: data.templates
+          templates = action.payload.data.templates;
+        } else if (Array.isArray(action.payload?.data)) {
+          // Old format: data is array
+          templates = action.payload.data;
+        } else if (action.payload?.wabaTemplate) {
+          // Already in expected format
+          state.whatsAppTemplates = action.payload;
+          return;
+        }
+
+        state.whatsAppTemplates = {
+          wabaTemplate: templates,
+          wabaTemplateCount: templates.length
+        };
+        console.log("REDUX Templates stored:", templates.length);
       })
       .addCase(startGetWhatsAppTemplates.rejected, (state, action) => {
         state.whatsAppTemplatesLoad = false;

@@ -29,6 +29,8 @@ import {
   EditOutlined,
   FileTextOutlined,
   InfoCircleOutlined,
+  ArrowUpOutlined,
+  ArrowDownOutlined,
 } from "@ant-design/icons";
 import { FaList } from "react-icons/fa6";
 import { PiTextAaDuotone } from "react-icons/pi";
@@ -40,7 +42,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { startUpdateFlowDetails, startPublishFlowDetails } from "../../../../actions/whatsApp/Flows";
 import { useParams } from "react-router-dom";
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 export default function EditContent({
   selectedFlow,
@@ -326,6 +328,38 @@ export default function EditContent({
     );
   };
 
+  const handleMoveUp = (index) => {
+    if (index === 0) return;
+
+    setFlows((prev) =>
+      prev.map((flow) => {
+        if (flow.id === selectedFlow.id) {
+          const newContant = [...(flow.contant || [])];
+          [newContant[index - 1], newContant[index]] = [newContant[index], newContant[index - 1]];
+          return { ...flow, contant: newContant };
+        }
+        return flow;
+      })
+    );
+    message.success("Component moved up");
+  };
+
+  const handleMoveDown = (index) => {
+    if (index === (selectedFlow?.contant?.length || 0) - 1) return;
+
+    setFlows((prev) =>
+      prev.map((flow) => {
+        if (flow.id === selectedFlow.id) {
+          const newContant = [...(flow.contant || [])];
+          [newContant[index], newContant[index + 1]] = [newContant[index + 1], newContant[index]];
+          return { ...flow, contant: newContant };
+        }
+        return flow;
+      })
+    );
+    message.success("Component moved down");
+  };
+
   const generateMediaSrc = (upload) => {
     if (upload?.[0]?.status === "done" && upload?.[0]?.response?.url) {
       return upload[0].response.url;
@@ -548,116 +582,155 @@ export default function EditContent({
   const maxContent = 8;
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-      {/* Header Section */}
-      <div className="bg-gradient-to-r from-green-800 to-emerald-700 p-2 rounded-t-xl">
-        <div className="flex items-center justify-between">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full">
+      {/* Header Section - Clean and Professional */}
+      <div className="bg-white border-b-2 border-gray-200 p-4">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg">
-              <EditOutlined className="text-white text-lg" />
+            <div className="bg-green-50 p-2.5 rounded-lg border border-green-200">
+              <EditOutlined className="text-green-700 text-lg" />
             </div>
             <div>
-              <Title level={4} className="!text-white !mb-1">
+              <Title level={4} className="!text-gray-800 !mb-0 !text-lg !font-semibold">
                 Edit Content
               </Title>
-              <Text className="text-emerald-100 text-sm">
+              <Typography.Text className="text-gray-500 text-xs">
                 Customize your flow content and layout
-              </Text>
+              </Typography.Text>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <Tooltip title="Enter a descriptive title for this screen">
-              <div className="flex items-center gap-2">
-                <StyledInput
-                  placeholder="Enter Screen Title"
-                  value={selectedFlow?.name || ""}
-                  onChange={handleTitleChange}
-                  className="!bg-white/10 !border-white/20 !text-white placeholder:!text-white/60 hover:!border-white/40 focus:!border-white !w-64"
-                  style={{ backdropFilter: "blur(10px)" }}
-                />
-              </div>
-            </Tooltip>
-          </div>
-        </div>
-        <div className="flex items-center gap-4 mt-4 pt-4 border-t border-white/20">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Badge
               count={contentCount}
-              style={{ backgroundColor: "#059669" }}
+              style={{
+                backgroundColor: "#16a34a",
+                boxShadow: "0 2px 4px rgba(22, 163, 74, 0.3)",
+                fontWeight: 600
+              }}
               showZero
             />
-            <Text className="text-white/80 text-sm">Content Items</Text>
-          </div>
-          <div className="flex items-center gap-2">
-            <Text className="text-white/60 text-sm">
-              {maxContent - contentCount} remaining
-            </Text>
+            <Typography.Text className="text-gray-600 text-sm font-medium">
+              of {maxContent} items
+            </Typography.Text>
           </div>
         </div>
+
+        {/* Screen Title Input */}
+        <div className="mt-3">
+          <Tooltip title="Enter a descriptive title for this screen">
+            <Input
+              prefix={<FileTextOutlined className="text-gray-400" />}
+              placeholder="Enter Screen Title"
+              value={selectedFlow?.name || ""}
+              onChange={handleTitleChange}
+              className="!bg-gray-50 !border-gray-300 !text-gray-800 hover:!border-green-500 focus:!border-green-600 !rounded-lg !h-10 transition-all"
+              style={{ fontSize: "14px" }}
+            />
+          </Tooltip>
+        </div>
       </div>
-      <div className="p-6">
+      {/* Action Buttons Section - Fixed at Top */}
+      <div className="bg-white border-b border-gray-200 px-4 py-3">
         <Form
           onFinishFailed={onFinishFailed}
           form={form}
           layout="vertical"
           onFinish={handleUpdate}
           onValuesChange={onValuesChange}
-          className="space-y-4"
         >
-          {/* Update and Publish Buttons */}
-          <div className="flex justify-end gap-3 mb-6">
-            <Form.Item className="!mb-0">
-              <StyledLoginButton
+          <Flex justify="space-between" align="center" className="mb-3">
+            <Typography.Text className="text-gray-700 font-medium text-sm">
+              Flow Actions
+            </Typography.Text>
+            <div className="flex gap-3">
+              <Form.Item className="!mb-0">
+                <Button
+                  size="large"
+                  icon={<SaveOutlined />}
+                  type="primary"
+                  htmlType="submit"
+                  loading={isUpdating}
+                  className="!bg-green-600 hover:!bg-green-700 !border-green-600 hover:!border-green-700 !h-10 !px-5 !rounded-lg !font-semibold !text-sm shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  {isUpdating ? "Saving..." : "Save Flow"}
+                </Button>
+              </Form.Item>
+              <Button
                 size="large"
                 icon={<SaveOutlined />}
-                type="primary"
-                htmlType="submit"
-                loading={isUpdating}
-                className="!bg-emerald-600 hover:!bg-emerald-700 !border-emerald-600 hover:!border-emerald-700 !h-10 !px-6 !rounded-lg !font-medium shadow-lg hover:shadow-xl transition-all duration-200"
+                onClick={handlePublish}
+                loading={isPublishing || publishLoad}
+                className="!bg-blue-600 hover:!bg-blue-700 !text-white !border-blue-600 hover:!border-blue-700 !h-10 !px-5 !rounded-lg !font-semibold !text-sm shadow-md hover:shadow-lg transition-all duration-200"
               >
-                {isUpdating ? "Updating..." : "Update Flow"}
-              </StyledLoginButton>
-            </Form.Item>
-            <Button
-              size="large"
-              type="default"
-              onClick={handlePublish}
-              loading={isPublishing || publishLoad}
-              className="!bg-blue-600 hover:!bg-blue-700 !text-white !border-blue-600 hover:!border-blue-700 !h-10 !px-6 !rounded-lg !font-medium shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              {isPublishing || publishLoad ? "Publishing..." : "Publish to Meta"}
-            </Button>
-          </div>
+                {isPublishing || publishLoad ? "Publishing..." : "Publish to Meta"}
+              </Button>
+            </div>
+          </Flex>
 
-          {/* Content Items */}
-          <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-2 thin-chat-scrollbar">
+          {/* Content Items - Scrollable White Background Area */}
+          <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-3 max-h-[48vh] overflow-y-auto thin-chat-scrollbar">
             {selectedFlow?.contant?.length === 0 ? (
-              <Card className="border-dashed border-2 border-gray-200 bg-gray-50/50">
-                <div className="text-center py-8">
-                  <PlusOutlined className="text-4xl text-gray-300 mb-4" />
-                  <Title level={4} className="!text-gray-400 !mb-2">
-                    No content added yet
+              <div className="border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 p-8">
+                <div className="text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center border-2 border-green-200">
+                    <PlusOutlined className="text-2xl text-green-600" />
+                  </div>
+                  <Title level={5} className="!text-gray-700 !mb-2 !font-semibold">
+                    No Content Added
                   </Title>
-                  <Text className="text-gray-400">
-                    Start building your flow by adding content components below
-                  </Text>
+                  <Typography.Text className="text-gray-500 text-sm block mb-4">
+                    Start building your WhatsApp Flow by adding content components
+                  </Typography.Text>
+                  <Typography.Text className="text-gray-400 text-xs">
+                    Click "Add Component" button below to get started
+                  </Typography.Text>
                 </div>
-              </Card>
+              </div>
             ) : (
               selectedFlow?.contant?.map((e, i) => (
                 <div
                   key={e.id || i}
-                  className="transform transition-all duration-200 hover:scale-[1.02]"
+                  className="bg-white border border-gray-200 rounded-lg p-3 hover:border-green-400 hover:shadow-sm transition-all duration-200"
                 >
-                  <FormComp
-                    onValuesChange={onValuesChange}
-                    data={e}
-                    index={i}
-                    onDelete={handleDeleteField}
-                    flowId={selectedFlow.id}
-                    form={form}
-                  />
+                  <div className="flex items-start gap-2">
+                    {/* Reorder Buttons */}
+                    <div className="flex flex-col gap-1 pt-2">
+                      <Tooltip title="Move up">
+                        <Button
+                          size="small"
+                          icon={<ArrowUpOutlined />}
+                          disabled={i === 0}
+                          onClick={() => handleMoveUp(i)}
+                          className="!h-7 !w-7 !p-0 !flex !items-center !justify-center"
+                        />
+                      </Tooltip>
+                      <Tooltip title="Move down">
+                        <Button
+                          size="small"
+                          icon={<ArrowDownOutlined />}
+                          disabled={i === (selectedFlow?.contant?.length || 0) - 1}
+                          onClick={() => handleMoveDown(i)}
+                          className="!h-7 !w-7 !p-0 !flex !items-center !justify-center"
+                        />
+                      </Tooltip>
+                    </div>
+
+                    {/* Form Component */}
+                    <div className="flex-1">
+                      <FormComp
+                        onValuesChange={onValuesChange}
+                        data={e}
+                        index={i}
+                        onDelete={handleDeleteField}
+                        onMoveUp={handleMoveUp}
+                        onMoveDown={handleMoveDown}
+                        flowId={selectedFlow.id}
+                        form={form}
+                        totalItems={selectedFlow?.contant?.length || 0}
+                      />
+                    </div>
+                  </div>
                 </div>
               ))
             )}
@@ -665,21 +738,20 @@ export default function EditContent({
         </Form>
       </div>
 
-      <Divider className="!my-0" />
-
-      {/* Add Content Section */}
-      <div className="p-6 bg-gray-50/50 rounded-b-xl">
-        <div className="flex items-center justify-between">
+      {/* Add Content Section - Fixed at Bottom */}
+      <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-t-2 border-gray-200 p-4 rounded-b-lg">
+        <Flex justify="space-between" align="center">
           <div className="flex items-center gap-3">
-            <Tooltip title="Add new content components to your flow">
-              <InfoCircleOutlined className="text-gray-400" />
-            </Tooltip>
+            <div className="w-11 h-11 rounded-lg bg-white border-2 border-green-300 flex items-center justify-center shadow-sm">
+              <PlusOutlined className="text-green-600 text-lg font-bold" />
+            </div>
             <div>
-              <Text className="font-medium text-gray-700">Add Content</Text>
-              <br />
-              <Text className="text-sm text-gray-500">
-                Choose from various content types
-              </Text>
+              <Typography.Text className="font-semibold text-gray-800 text-sm block leading-tight">
+                Add Component
+              </Typography.Text>
+              <Typography.Text className="text-xs text-gray-500 leading-tight">
+                {maxContent - contentCount} of {maxContent} slots available
+              </Typography.Text>
             </div>
           </div>
 
@@ -698,9 +770,9 @@ export default function EditContent({
               icon={<PlusOutlined />}
               type="primary"
               size="large"
-              className={`!bg-emerald-600 hover:!bg-emerald-700 !border-emerald-600 hover:!border-emerald-700 !h-10 !px-6 !rounded-lg !font-medium shadow-lg hover:shadow-xl transition-all duration-200 ${
+              className={`!bg-green-600 hover:!bg-green-700 !border-green-600 hover:!border-green-700 !h-10 !px-6 !rounded-lg !font-semibold !text-sm shadow-md hover:shadow-lg transition-all duration-200 ${
                 contentCount >= maxContent
-                  ? "!opacity-50 !cursor-not-allowed"
+                  ? "!opacity-50 !cursor-not-allowed !bg-gray-400 !border-gray-400"
                   : ""
               }`}
               disabled={contentCount >= maxContent}
@@ -708,15 +780,16 @@ export default function EditContent({
               {contentCount >= maxContent ? "Limit Reached" : "Add Component"}
             </Button>
           </Dropdown>
-        </div>
+        </Flex>
 
         {contentCount >= maxContent && (
-          <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
-            <Text className="text-orange-600 text-sm">
-              <InfoCircleOutlined className="mr-2" />
-              You've reached the maximum limit of {maxContent} content items per
-              flow.
-            </Text>
+          <div className="mt-3 p-3 bg-orange-50 border-l-4 border-orange-400 rounded-r-lg shadow-sm">
+            <Flex align="center" gap={8}>
+              <InfoCircleOutlined className="text-orange-600 text-lg" />
+              <Typography.Text className="text-orange-700 text-xs font-medium">
+                Maximum limit of {maxContent} components reached. Remove existing items to add new ones.
+              </Typography.Text>
+            </Flex>
           </div>
         )}
       </div>

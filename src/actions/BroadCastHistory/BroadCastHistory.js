@@ -60,20 +60,48 @@ export const startGetCreateBroadCast = createAsyncThunk(
   async (formData, { rejectWithValue }) => {
     const Api = `${url}/broadcasts`;
     try {
-      // Prepare message_content as a proper JSON object
-      let messageContent = {
-        type: 'template',
-        template_name: formData.selectTemplate || '',
-        text: formData.broadCastMessage || formData.broadCastName || 'Broadcast message'
-      };
+      console.log("=== CREATING BROADCAST ===");
+      console.log("Form Data:", formData);
+
+      // Prepare message_content based on broadcast type
+      let messageContent = {};
+
+      if (formData.broadCastType === 'flow') {
+        // Flow message
+        messageContent = {
+          type: 'flow',
+          flow_id: formData.selectFlow,
+          text: formData.broadCastMessage || 'Please complete this form'
+        };
+      } else {
+        // Template message (default)
+        messageContent = {
+          type: 'template',
+          template_name: formData.selectTemplate || '',
+          text: formData.broadCastMessage || formData.broadCastName || 'Broadcast message'
+        };
+      }
+
+      // Map target type correctly
+      let targetType = 'manual'; // ✅ Default to manual
+      if (formData.targetSegments === 'group') {
+        targetType = 'contact_list';
+      } else if (formData.targetSegments === 'manual') {
+        targetType = 'manual';
+      } else if (formData.targetSegments === 'upload') {
+        targetType = 'manual'; // Upload is treated as manual with CSV data
+      }
 
       // Transform frontend field names to backend field names
       const backendData = {
         name: formData.broadCastName,
         description: formData.broadCastMessage || formData.broadCastName,
         message_content: messageContent,
-        template_id: null, // Will be mapped later if needed
-        target_type: formData.targetChannel || formData.targetSegments || 'all',
+        template_name: formData.broadCastType === 'template' ? formData.selectTemplate : null,
+        flow_id: formData.broadCastType === 'flow' ? formData.selectFlow : null,
+        phone_number_id: formData.fromPhoneNumber || null,
+        target_type: targetType,
+        contact_list_id: formData.contactGroup || null,
         target_criteria: null,
         schedule_type: formData.schedule === 'scheduled' ? 'scheduled' : 'immediate',
         scheduled_at: formData.scheduleDateTime || null,
@@ -81,12 +109,28 @@ export const startGetCreateBroadCast = createAsyncThunk(
         recurring_pattern: null
       };
 
+      // ✅ Add manual recipients if provided
+      if (formData.recipients && formData.recipients.length > 0) {
+        backendData.recipients = formData.recipients;
+        console.log(`✅ Added ${formData.recipients.length} manual recipients`);
+      }
+
+      // ✅ Add CSV file if provided
+      if (formData.csv_file) {
+        backendData.csv_file = formData.csv_file;
+        console.log("✅ Added CSV file data");
+      }
+
+      console.log("Backend Payload:", JSON.stringify(backendData, null, 2));
+
       const response = await axios.post(Api, backendData, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
           "Content-Type": "application/json"
         },
       });
+
+      console.log("Broadcast created successfully:", response.data);
       return response.data;
     } catch (error) {
       console.error("Create broadcast error:", error.response?.data);
@@ -218,14 +262,17 @@ export const startGetBroadCastHistoryFileList = createAsyncThunk(
   async (formData, { rejectWithValue }) => {
     const Api = `${url}/analytics/contacts/count`;
     try {
+      console.log("📊 Fetching contact reports with params:", formData);
       const response = await axios.get(Api, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         params: formData,
       });
+      console.log("✅ Contact reports API response:", response.data);
       return response.data;
     } catch (error) {
+      console.error("❌ Contact reports API error:", error.response?.data || error.message);
       return rejectWithValue(error.response?.data || "An error occurred");
     }
   }

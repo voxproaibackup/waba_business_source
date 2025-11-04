@@ -182,6 +182,20 @@ const SideBar = () => {
       route: "/configure-apis",
       roles: ["admin"],
     },
+    {
+      icon: BarChartOutlined,
+      label: "Flow Reports",
+      route: "/flow-reports",
+      dashboard: "telephony",
+      roles: ["admin"],
+    },
+    {
+      icon: RobotOutlined,
+      label: "Routing Hub Reports",
+      route: "/routing-hub-reports",
+      dashboard: "telephony",
+      roles: ["admin"],
+    },
     // {
     //   icon: ContainerOutlined,
     //   label: " Manage Leads",
@@ -302,6 +316,13 @@ const SideBar = () => {
             (sub) =>
               (!sub.roles || sub.roles.includes(userRole)) &&
               item.dashboard === selectedDashboard
+          )) ||
+        (item.subItems &&
+          !item.dashboard &&
+          item.roles.includes(userRole) &&
+          item.subItems.some(
+            (sub) =>
+              !sub.roles || sub.roles.includes(userRole)
           ))
     )
     .map((item, index) => ({

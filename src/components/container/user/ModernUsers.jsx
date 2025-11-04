@@ -658,6 +658,27 @@ const ModernUsers = () => {
           </Col>
         </Row>
       )
+    },
+    {
+      key: 'teams',
+      label: 'Teams',
+      children: (
+        <div style={{ textAlign: 'center', padding: 60 }}>
+          <TeamOutlined style={{ fontSize: 64, color: '#25D366', marginBottom: 24 }} />
+          <Title level={3}>Team Management</Title>
+          <Paragraph style={{ fontSize: 16, marginBottom: 32, color: '#666' }}>
+            Create and manage agent teams for routing and assignment
+          </Paragraph>
+          <ActionButton
+            type="primary"
+            size="large"
+            icon={<UsergroupAddOutlined />}
+            onClick={() => navigate('/teams')}
+          >
+            Go to Teams Management
+          </ActionButton>
+        </div>
+      )
     }
   ];
 

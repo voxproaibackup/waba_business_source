@@ -22,7 +22,6 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   Plus,
-  Edit3,
   Search as SearchIcon,
   Filter,
   MoreVertical,
@@ -105,14 +104,8 @@ const FlowsTab = ({ handleCheckboxChange, isItemSelected, mapping }) => {
       setSelectedItems([...selectedItems, item.id]);
     }
     if (handleCheckboxChange) {
-      handleCheckboxChange(item.id, !isSelected);
+      handleCheckboxChange("flow", item.id, !isSelected, item.flow_name || item.name);  // ← Fixed: Added type and name
     }
-  };
-
-  const handleEditClick = (e, item) => {
-    e.stopPropagation();
-    console.log("Edit flow:", item);
-    navigate("/screens/1104406411451165");
   };
 
   const getStatusColor = (status) => {
@@ -240,53 +233,23 @@ const FlowsTab = ({ handleCheckboxChange, isItemSelected, mapping }) => {
                     onMouseEnter={() => setHoveredCard(item.id)}
                     onMouseLeave={() => setHoveredCard(null)}
                   >
-                    <div
-                      className={`
-        absolute top-3 right-3 transition-all duration-300 z-10
-        ${
-          hoveredCard === item.id || selectedItems.includes(item.id)
-            ? "opacity-100 scale-100"
-            : "opacity-0 scale-75"
-        }
-      `}
-                    >
-                      <Tooltip title="Edit Flow" placement="left">
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<Edit3 size={16} />}
-                          onClick={(e) => handleEditClick(e, item)}
-                          className={`
-            rounded-lg transition-all duration-300 shadow-md hover:shadow-lg
-            ${
-              selectedItems.includes(item.id)
-                ? "text-white bg-white/20 hover:bg-white/30 border-white/30"
-                : "text-violet-600 bg-white hover:bg-violet-50 border-violet-200"
-            }
-            w-8 h-8 flex items-center justify-center
-          `}
-                        />
-                      </Tooltip>
-                    </div>
-
                     {/* Checkbox */}
                     {mapping && (
-                      <>
+                      <div className="absolute top-3 left-3 z-10">
                         <Checkbox
-                          checked={isItemSelected("flow", index)}
-                          onChange={() =>
+                          checked={isItemSelected("flow", item.id)}
+                          onChange={(e) => {
+                            e.stopPropagation();
                             handleCheckboxChange(
                               "flow",
-                              index,
-                              !isItemSelected("flow", index)
-                            )
-                          }
-                          className={`
-          transition-all duration-300 scale-110
-          ${selectedItems.includes(item.id) ? "text-white" : "text-violet-500"}
-        `}
+                              item.id,
+                              !isItemSelected("flow", item.id),
+                              item.flow_name || item.name
+                            );
+                          }}
+                          className="scale-125 [&_.ant-checkbox-inner]:border-2 [&_.ant-checkbox-inner]:border-violet-400 [&_.ant-checkbox-checked_.ant-checkbox-inner]:bg-violet-500"
                         />
-                      </>
+                      </div>
                     )}
 
                     <div className="pt-6">

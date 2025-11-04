@@ -385,17 +385,50 @@ export default function CardsView({
   const fetchTemplates = async () => {
     setLoading(true);
     try {
+      console.log("=== FETCHING TEMPLATES ===");
+      console.log("API URL:", `${API_URL}/communication/whatsapp/templates`);
+      console.log("Token present:", !!token);
+      console.log("Mapping mode:", mapping);
+
       const response = await axios.get(`${API_URL}/communication/whatsapp/templates`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      console.log("Templates API Response:", response.data);
+      console.log("Templates API Full Response:", response.data);
+      console.log("Success:", response.data.success);
+      console.log("Has data:", !!response.data.data);
+      console.log("Has templates:", !!response.data.data?.templates);
+
       if (response.data.success) {
-        const templatesData = response.data.data.templates || [];
-        console.log("Templates loaded:", templatesData.length, templatesData);
-        setTemplates(templatesData);
+        // Handle both API response formats
+        let allTemplates = [];
+        if (response.data.data?.templates) {
+          // New format: data.templates
+          allTemplates = response.data.data.templates;
+        } else if (Array.isArray(response.data.data)) {
+          // Old format: data is array
+          allTemplates = response.data.data;
+        }
+
+        console.log("Total templates received:", allTemplates.length);
+
+        // Show all templates in template list page
+        // Only filter for APPROVED when in routing/mapping mode
+        if (mapping) {
+          const approvedTemplates = allTemplates.filter(template =>
+            template.status === 'APPROVED' || template.approval_status === 'APPROVED'
+          );
+          console.log("Approved Templates loaded for routing:", approvedTemplates.length, "out of", allTemplates.length);
+          setTemplates(approvedTemplates);
+        } else {
+          console.log("ALL TEMPLATES MODE - Setting", allTemplates.length, "templates");
+          setTemplates(allTemplates);
+        }
+      } else {
+        console.error("API returned success: false", response.data);
       }
     } catch (error) {
       console.error("Error fetching templates:", error);
+      console.error("Error details:", error.response?.data);
     } finally {
       setLoading(false);
     }
@@ -407,12 +440,6 @@ export default function CardsView({
       icon: <EyeFilled className="text-blue-500" />,
       label: "View Template",
       onClick: () => handleView(template),
-    },
-    {
-      key: "edit",
-      icon: <EditFilled className="text-amber-500" />,
-      label: "Edit Template",
-      onClick: () => handleEdit(template),
     },
   ];
   // Grid configuration based on view parameter

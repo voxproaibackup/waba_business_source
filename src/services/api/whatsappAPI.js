@@ -178,6 +178,12 @@ export const WhatsAppAPI = {
         responseType: 'blob'
       });
       return response.data;
+    },
+
+    // Get all contact lists
+    getContactLists: async () => {
+      const response = await apiClient.get('/broadcasts/contact-list');
+      return response.data;
     }
   },
 
@@ -185,7 +191,7 @@ export const WhatsAppAPI = {
   templates: {
     // Get all templates
     getAll: async () => {
-      const response = await apiClient.get('/templates');
+      const response = await apiClient.get('/communication/whatsapp/templates');
       return response.data;
     },
 
@@ -254,7 +260,7 @@ export const WhatsAppAPI = {
   phoneNumbers: {
     // Get all phone numbers
     getAll: async () => {
-      const response = await apiClient.get('/phone-numbers');
+      const response = await apiClient.get('/communication/whatsapp/phone-numbers');
       return response.data;
     },
 
@@ -341,6 +347,42 @@ export const WhatsAppAPI = {
       const response = await apiClient.get('/media/stats');
       return response.data;
     }
+  },
+
+  // Template Media Library (separate from media library - for template creation)
+  templateMedia: {
+    // Get all template media
+    getAll: async (params = {}) => {
+      const response = await apiClient.get('/communication/whatsapp/template-media', {
+        params: {
+          page: params.page || 1,
+          per_page: params.perPage || 10,
+          type: params.type || 'all',
+          category: params.category || 'all',
+          tag: params.tag,
+          search: params.search,
+          date_from: params.dateFrom,
+          date_to: params.dateTo,
+        },
+      });
+      return response.data;
+    },
+
+    // Upload template media
+    upload: async (formData) => {
+      const response = await apiClient.post('/communication/whatsapp/template-media', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    },
+
+    // Delete template media
+    delete: async (mediaId) => {
+      const response = await apiClient.delete(`/communication/whatsapp/template-media/${mediaId}`);
+      return response.data;
+    },
   },
 
   // Broadcast Management
@@ -485,13 +527,13 @@ export const WhatsAppAPI = {
   tenantMeta: {
     // Get tenant dashboard overview
     getDashboard: async () => {
-      const response = await apiClient.get('/management/tenants/dashboard');
+      const response = await apiClient.get('/tenant/meta/dashboard');
       return response.data;
     },
 
     // Get consumption logs
     getConsumptionLogs: async (params = {}) => {
-      const response = await apiClient.get('/management/tenants/consumption-logs', {
+      const response = await apiClient.get('/tenant/meta/consumption-logs', {
         params: {
           period: params.period || 'today',
           service_type: params.service_type,
@@ -503,9 +545,15 @@ export const WhatsAppAPI = {
 
     // Get credit history
     getCreditHistory: async (params = {}) => {
-      const response = await apiClient.get('/management/tenants/credit-history', {
+      const response = await apiClient.get('/tenant/meta/credit-history', {
         params
       });
+      return response.data;
+    },
+
+    // Sync phone numbers from Meta API
+    syncPhoneNumbers: async () => {
+      const response = await apiClient.get('/tenant/meta/sync-phone-numbers');
       return response.data;
     },
 
@@ -559,7 +607,7 @@ export const WhatsAppAPI = {
   flows: {
     // Get all flows
     getAll: async (params = {}) => {
-      const response = await apiClient.get('/whatsAppFlows/', {
+      const response = await apiClient.get('/communication/whatsapp/flows', {
         params: {
           page: params.page || 1,
           limit: params.limit || 10,
@@ -614,6 +662,12 @@ export const WhatsAppAPI = {
     // Get flow categories
     getCategories: async () => {
       const response = await apiClient.get('/whatsAppFlows/categories');
+      return response.data;
+    },
+
+    // Test flow
+    test: async (flowId, testData) => {
+      const response = await apiClient.post(`/whatsAppFlows/${flowId}/test`, testData);
       return response.data;
     }
   },

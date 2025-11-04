@@ -149,10 +149,18 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
 
   const data = getList?.data || [];
 
+  // Load flows on component mount and when filters change
   useEffect(() => {
+    console.log('🔄 EnhancedFlowsList: Loading flows...', filters);
     dispatch(startGetFlowList(filters));
     dispatch(startGetFlowCategories());
-  }, [dispatch]);
+  }, [dispatch, filters.status, filters.category]);
+
+  // Also reload when component becomes visible (for initial load)
+  useEffect(() => {
+    console.log('✅ EnhancedFlowsList: Component mounted, loading flows');
+    dispatch(startGetFlowList(filters));
+  }, []);
 
   useEffect(() => {
     if (error) {
@@ -252,6 +260,14 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
 
   const getActionMenu = (flow) => (
     <Menu style={{ minWidth: 180, borderRadius: 8 }}>
+      <Menu.Item
+        key="edit"
+        icon={<EditFilled style={{ color: "#1890ff" }} />}
+        onClick={() => navigate(`/screens/${flow.id}`)}
+      >
+        <Text type="secondary">Edit</Text>
+      </Menu.Item>
+
       {flow.status?.toUpperCase() === "PUBLISHED" ? (
         <Menu.Item
           key="deprecate"
@@ -261,23 +277,14 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
           <Text type="secondary">Deprecate</Text>
         </Menu.Item>
       ) : (
-        <>
-          <Menu.Item
-            key="publish"
-            icon={<MdOutlinePublish style={{ color: "#52c41a" }} />}
-            onClick={() => handlePublish(flow.id)}
-            disabled={publishLoad}
-          >
-            <Text type="secondary">Publish</Text>
-          </Menu.Item>
-          <Menu.Item
-            key="edit"
-            icon={<EditFilled style={{ color: "#1890ff" }} />}
-            onClick={() => navigate(`/screens/${flow.id}`)}
-          >
-            <Text type="secondary">Edit</Text>
-          </Menu.Item>
-        </>
+        <Menu.Item
+          key="publish"
+          icon={<MdOutlinePublish style={{ color: "#52c41a" }} />}
+          onClick={() => handlePublish(flow.id)}
+          disabled={publishLoad}
+        >
+          <Text type="secondary">Publish</Text>
+        </Menu.Item>
       )}
 
       <Menu.Divider />

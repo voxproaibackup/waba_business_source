@@ -269,6 +269,8 @@ import {
   Switch,
   Select,
   AutoComplete,
+  Avatar,
+  Image,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -286,6 +288,9 @@ import {
   FireOutlined,
   EyeOutlined,
   EditOutlined,
+  FileImageOutlined,
+  FileTextOutlined,
+  FileOutlined,
 } from "@ant-design/icons";
 import ReplyMaterial from "../ReplyMaterial";
 import axios from "axios";
@@ -1057,17 +1062,72 @@ const TriggerKeyword = ({ setView, editData, onSave }) => {
                   <div className="space-y-4">
                     {selectedKeywords?.length > 0 && (
                       <div className="flex flex-wrap gap-3 p-4 bg-orange-50 rounded-lg">
-                        {selectedKeywords?.map((key, i) => (
-                          <Tag
-                            key={i}
-                            color="orange"
-                            className="px-3 py-0 rounded-full font-medium"
-                          >
-                            <span className="capitalize">
-                              {key?.type}: {key?.id}
-                            </span>
-                          </Tag>
-                        ))}
+                        {selectedKeywords?.map((key, i) => {
+                          // Render media preview for images, docs, stickers
+                          if (key?.type === 'image' && key?.url) {
+                            return (
+                              <div key={i} className="flex flex-col items-center gap-2 p-2 bg-white rounded-lg border border-orange-200">
+                                <Avatar
+                                  shape="square"
+                                  size={64}
+                                  src={key.url}
+                                  icon={<FileImageOutlined />}
+                                />
+                                <Text className="text-xs text-gray-600 max-w-[100px] truncate">
+                                  {key?.name || key?.id}
+                                </Text>
+                                <Tag size="small" color="orange">Image</Tag>
+                              </div>
+                            );
+                          }
+
+                          if (key?.type === 'doc' && key?.url) {
+                            return (
+                              <div key={i} className="flex flex-col items-center gap-2 p-2 bg-white rounded-lg border border-orange-200">
+                                <Avatar
+                                  shape="square"
+                                  size={64}
+                                  icon={<FileTextOutlined style={{ fontSize: 32, color: '#fa8c16' }} />}
+                                  style={{ backgroundColor: '#fff7e6' }}
+                                />
+                                <Text className="text-xs text-gray-600 max-w-[100px] truncate">
+                                  {key?.name || key?.id}
+                                </Text>
+                                <Tag size="small" color="orange">Document</Tag>
+                              </div>
+                            );
+                          }
+
+                          if (key?.type === 'sticker' && key?.url) {
+                            return (
+                              <div key={i} className="flex flex-col items-center gap-2 p-2 bg-white rounded-lg border border-orange-200">
+                                <Avatar
+                                  shape="square"
+                                  size={64}
+                                  src={key.url}
+                                  icon={<FileOutlined />}
+                                />
+                                <Text className="text-xs text-gray-600 max-w-[100px] truncate">
+                                  {key?.name || key?.id}
+                                </Text>
+                                <Tag size="small" color="orange">Sticker</Tag>
+                              </div>
+                            );
+                          }
+
+                          // Default text display for other types
+                          return (
+                            <Tag
+                              key={i}
+                              color="orange"
+                              className="px-3 py-0 rounded-full font-medium"
+                            >
+                              <span className="capitalize">
+                                {key?.type}: {key?.name || key?.id}
+                              </span>
+                            </Tag>
+                          );
+                        })}
                       </div>
                     )}
 

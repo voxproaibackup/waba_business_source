@@ -257,6 +257,28 @@ const BotBuilderHub = ({ botId: initialBotId, onBotSelect }) => {
     }
   };
 
+  const handleOpenFlowBuilder = () => {
+    if (!selectedBotId) {
+      console.warn('No bot selected');
+      return;
+    }
+
+    // Open Flow Builder in new tab for full-screen experience
+    const flowBuilderUrl = `/botcreation/flow-builder/${selectedBotId}`;
+    window.open(flowBuilderUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleTabChange = (key) => {
+    // If Flow Builder tab is clicked, open in new tab instead of switching
+    if (key === 'flow_builder') {
+      handleOpenFlowBuilder();
+      return; // Don't change the active tab
+    }
+
+    // For other tabs, switch normally
+    setActiveTab(key);
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'active': return '#52c41a';
@@ -500,7 +522,7 @@ const BotBuilderHub = ({ botId: initialBotId, onBotSelect }) => {
       <StyledCard>
         <Tabs
           activeKey={activeTab}
-          onChange={setActiveTab}
+          onChange={handleTabChange}
           size="large"
           type="card"
         >
@@ -566,8 +588,8 @@ const BotBuilderHub = ({ botId: initialBotId, onBotSelect }) => {
                 </Col>
 
                 <Col xs={24} sm={12} md={8}>
-                  <FeatureCard onClick={() => setActiveTab('flow_builder')}>
-                    <Badge.Ribbon text="New!" color="green">
+                  <FeatureCard onClick={handleOpenFlowBuilder}>
+                    <Badge.Ribbon text="Full Screen" color="green">
                       <div className="feature-icon">
                         <ThunderboltOutlined />
                       </div>
@@ -582,7 +604,7 @@ const BotBuilderHub = ({ botId: initialBotId, onBotSelect }) => {
                         showInfo={false}
                       />
                       <Text type="secondary" style={{ fontSize: '12px' }}>
-                        With integrated simulator
+                        Opens in new tab for full-screen experience
                       </Text>
                     </Badge.Ribbon>
                   </FeatureCard>
@@ -699,14 +721,22 @@ const BotBuilderHub = ({ botId: initialBotId, onBotSelect }) => {
               <Space>
                 <ThunderboltOutlined />
                 Flow Builder
-                <Badge count="New" size="small" style={{ backgroundColor: '#52c41a' }} />
+                <Badge count="Full Screen" size="small" style={{ backgroundColor: '#52c41a' }} />
               </Space>
             }
             key="flow_builder"
           >
-            <WorkingFlowBuilder
-              botId={selectedBotId}
-              botName={String(botData?.name || botData?.bot_name || '')}
+            {/* This tab opens in a new window - content is handled by handleTabChange */}
+            <Alert
+              message="Flow Builder Opens in New Tab"
+              description="The Flow Builder opens in a new browser tab for full-screen experience. Click the tab again to open it."
+              type="info"
+              showIcon
+              action={
+                <Button type="primary" size="small" onClick={handleOpenFlowBuilder}>
+                  Open Flow Builder
+                </Button>
+              }
             />
           </TabPane>
 
