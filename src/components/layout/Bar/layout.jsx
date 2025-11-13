@@ -24,7 +24,8 @@ import { BsFillFileSlidesFill } from "react-icons/bs";
 import { VscFileMedia } from "react-icons/vsc";
 import { useDispatch } from "react-redux";
 import { CustomMenu } from "../../common/styles/GlobalStyles";
-import Rabbit from "../../container/RabitMq/RabitMq";
+// REMOVED: RabbitMQ - Using WebSocket instead
+// import Rabbit from "../../container/RabitMq/RabitMq";
 import companyLogo from "../../../assets/voxpro.ico";
 import { setMenuItemsData } from "../../../actions/MenuItems/MenuItem";
 const Bar = () => {
@@ -548,7 +549,7 @@ const Bar = () => {
           />
         </React.Fragment>
       </PageVisibility>
-      <Rabbit />
+      {/* REMOVED: RabbitMQ - Using WebSocket for real-time updates */}
     </>
   );
 };

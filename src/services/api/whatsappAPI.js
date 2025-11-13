@@ -178,6 +178,12 @@ export const WhatsAppAPI = {
         responseType: 'blob'
       });
       return response.data;
+    },
+
+    // Get all contact lists
+    getContactLists: async () => {
+      const response = await apiClient.get('/broadcasts/contact-list');
+      return response.data;
     }
   },
 
@@ -185,55 +191,82 @@ export const WhatsAppAPI = {
   templates: {
     // Get all templates
     getAll: async () => {
-      const response = await apiClient.get('/templates');
+      const response = await apiClient.get('/whatsapp-admin/templates');
       return response.data;
     },
 
     // Create new template
     create: async (templateData) => {
-      const response = await apiClient.post('/templates', templateData);
+      const response = await apiClient.post('/whatsapp-admin/templates', templateData);
       return response.data;
     },
 
     // Update template
     update: async (templateId, templateData) => {
-      const response = await apiClient.put(`/templates/${templateId}`, templateData);
+      const response = await apiClient.put(`/whatsapp-admin/templates/${templateId}`, templateData);
       return response.data;
     },
 
     // Delete template
     delete: async (templateId) => {
-      const response = await apiClient.delete(`/templates/${templateId}`);
+      const response = await apiClient.delete(`/whatsapp-admin/templates/${templateId}`);
       return response.data;
     },
 
     // Submit template for approval
     submitForApproval: async (templateData) => {
-      const response = await apiClient.post('/templates/submit', templateData);
+      const response = await apiClient.post('/whatsapp-admin/templates/submit', templateData);
       return response.data;
     },
 
     // Get template status
     getStatus: async (templateId) => {
-      const response = await apiClient.get(`/templates/${templateId}/status`);
+      const response = await apiClient.get(`/whatsapp-admin/templates/${templateId}/status`);
       return response.data;
     },
 
     // Get template metrics
     getMetrics: async () => {
-      const response = await apiClient.get('/templates/metrics');
+      const response = await apiClient.get('/whatsapp-admin/templates/metrics');
       return response.data;
     },
 
     // Get template categories
     getCategories: async () => {
-      const response = await apiClient.get('/templates/categories');
+      const response = await apiClient.get('/whatsapp-admin/templates/categories');
       return response.data;
     },
 
     // Get template analytics
     getAnalytics: async (params = {}) => {
-      const response = await apiClient.get('/templates/analytics', { params });
+      const response = await apiClient.get('/whatsapp-admin/templates/analytics', { params });
+      return response.data;
+    },
+
+    // FIXED: Export templates
+    exportTemplates: async (params = {}) => {
+      const response = await apiClient.get('/whatsapp-admin/templates/export', {
+        params,
+        responseType: params.format === 'csv' ? 'blob' : 'json'
+      });
+      return response.data;
+    },
+
+    // FIXED: Import templates from file
+    importTemplates: async (file) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await apiClient.post('/whatsapp-admin/templates/import', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      return response.data;
+    },
+
+    // FIXED: Toggle favorite status for a template
+    toggleFavorite: async (templateId) => {
+      const response = await apiClient.post(`/whatsapp-admin/templates/${templateId}/favorite`);
       return response.data;
     },
 
@@ -246,6 +279,20 @@ export const WhatsAppAPI = {
       getTemplates: async (params = {}) => {
         const response = await apiClient.get('/template-library/templates', { params });
         return response.data;
+      },
+      // FIXED: Add import function for importing library templates
+      import: async (importData) => {
+        const response = await apiClient.post('/templates', {
+          name: importData.customize_name || importData.name,
+          category: importData.category || 'MARKETING',
+          language: importData.language || 'en',
+          body_text: importData.customize_content || importData.body_text,
+          header_text: importData.header_text,
+          footer_text: importData.footer_text,
+          buttons: importData.buttons,
+          library_template_id: importData.library_template_id
+        });
+        return response.data;
       }
     }
   },
@@ -254,7 +301,7 @@ export const WhatsAppAPI = {
   phoneNumbers: {
     // Get all phone numbers
     getAll: async () => {
-      const response = await apiClient.get('/phone-numbers');
+      const response = await apiClient.get('/communication/whatsapp/phone-numbers');
       return response.data;
     },
 
@@ -310,13 +357,21 @@ export const WhatsAppAPI = {
       const formData = new FormData();
       formData.append('file', file);
 
-      if (options.type) formData.append('type', options.type);
+      // FIXED: Use /media/upload endpoint for file uploads (not media-library which expects JSON/URL)
       if (options.category) formData.append('category', options.category);
+      if (options.description) formData.append('description', options.description);
+      if (options.alt_text) formData.append('alt_text', options.alt_text);
+
+      // FIXED: Backend expects tags as comma-separated string, not JSON
       if (options.tags && options.tags.length > 0) {
-        formData.append('tags', JSON.stringify(options.tags));
+        const tagsString = Array.isArray(options.tags) ? options.tags.join(',') : options.tags;
+        formData.append('tags', tagsString);
       }
 
-      const response = await apiClient.post('/communication/whatsapp/media-library', formData, {
+      // Upload to Meta WhatsApp (default true)
+      formData.append('upload_to_meta', options.upload_to_meta !== false ? 'true' : 'false');
+
+      const response = await apiClient.post('/media/upload', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -341,6 +396,43 @@ export const WhatsAppAPI = {
       const response = await apiClient.get('/media/stats');
       return response.data;
     }
+  },
+
+  // Template Media Library (separate from media library - for template creation)
+  templateMedia: {
+    // Get all template media
+    getAll: async (params = {}) => {
+      const response = await apiClient.get('/communication/whatsapp/template-media', {
+        params: {
+          page: params.page || 1,
+          per_page: params.perPage || 10,
+          type: params.type || 'all',
+          category: params.category || 'all',
+          tag: params.tag,
+          search: params.search,
+          date_from: params.dateFrom,
+          date_to: params.dateTo,
+        },
+      });
+      return response.data;
+    },
+
+    // Upload template media
+    upload: async (formData) => {
+      // FIXED: Correct endpoint path - added /upload
+      const response = await apiClient.post('/communication/whatsapp/template-media/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    },
+
+    // Delete template media
+    delete: async (mediaId) => {
+      const response = await apiClient.delete(`/communication/whatsapp/template-media/${mediaId}`);
+      return response.data;
+    },
   },
 
   // Broadcast Management
@@ -485,13 +577,13 @@ export const WhatsAppAPI = {
   tenantMeta: {
     // Get tenant dashboard overview
     getDashboard: async () => {
-      const response = await apiClient.get('/management/tenants/dashboard');
+      const response = await apiClient.get('/tenant/meta/dashboard');
       return response.data;
     },
 
     // Get consumption logs
     getConsumptionLogs: async (params = {}) => {
-      const response = await apiClient.get('/management/tenants/consumption-logs', {
+      const response = await apiClient.get('/tenant/meta/consumption-logs', {
         params: {
           period: params.period || 'today',
           service_type: params.service_type,
@@ -503,9 +595,15 @@ export const WhatsAppAPI = {
 
     // Get credit history
     getCreditHistory: async (params = {}) => {
-      const response = await apiClient.get('/management/tenants/credit-history', {
+      const response = await apiClient.get('/tenant/meta/credit-history', {
         params
       });
+      return response.data;
+    },
+
+    // Sync phone numbers from Meta API
+    syncPhoneNumbers: async () => {
+      const response = await apiClient.get('/tenant/meta/sync-phone-numbers');
       return response.data;
     },
 
@@ -559,7 +657,7 @@ export const WhatsAppAPI = {
   flows: {
     // Get all flows
     getAll: async (params = {}) => {
-      const response = await apiClient.get('/whatsAppFlows/', {
+      const response = await apiClient.get('/whatsapp-admin/flows', {
         params: {
           page: params.page || 1,
           limit: params.limit || 10,
@@ -572,40 +670,40 @@ export const WhatsAppAPI = {
 
     // Create new flow
     create: async (flowData) => {
-      const response = await apiClient.post('/whatsAppFlows/', flowData);
+      const response = await apiClient.post('/whatsapp-admin/flows', flowData);
       return response.data;
     },
 
     // Get flow by ID
     getById: async (flowId) => {
-      const response = await apiClient.get(`/whatsAppFlows/${flowId}`);
+      const response = await apiClient.get(`/whatsapp-admin/flows/${flowId}`);
       return response.data;
     },
 
     // Update flow
     update: async (flowId, flowData) => {
-      const response = await apiClient.put(`/whatsAppFlows/${flowId}`, flowData);
+      const response = await apiClient.put(`/whatsapp-admin/flows/${flowId}`, flowData);
       return response.data;
     },
 
     // Delete flow
     delete: async (flowId) => {
-      const response = await apiClient.delete(`/whatsAppFlows/${flowId}`);
+      const response = await apiClient.delete(`/whatsapp-admin/flows/${flowId}`);
       return response.data;
     },
 
     // Publish flow
     publish: async (flowId, flowData = {}) => {
-      const response = await apiClient.post(`/whatsAppFlows/${flowId}/publish`, flowData);
+      const response = await apiClient.post(`/whatsapp-admin/flows/${flowId}/publish`, flowData);
       return response.data;
     },
 
     // Get flow analytics
     getAnalytics: async (flowId, dateRange = {}) => {
-      const response = await apiClient.get(`/whatsAppFlows/${flowId}/analytics`, {
+      const response = await apiClient.get(`/whatsapp-admin/flows/${flowId}/analytics`, {
         params: {
-          date_from: dateRange.from,
-          date_to: dateRange.to
+          date_from: dateRange?.from,
+          date_to: dateRange?.to
         }
       });
       return response.data;
@@ -613,7 +711,13 @@ export const WhatsAppAPI = {
 
     // Get flow categories
     getCategories: async () => {
-      const response = await apiClient.get('/whatsAppFlows/categories');
+      const response = await apiClient.get('/whatsapp-admin/flows/categories');
+      return response.data;
+    },
+
+    // Test flow
+    test: async (flowId, testData) => {
+      const response = await apiClient.post(`/whatsapp-admin/flows/${flowId}/test`, testData);
       return response.data;
     }
   },
@@ -845,13 +949,15 @@ export const WhatsAppAPI = {
   automation: {
     // Get automation stats
     getStats: async () => {
-      const response = await apiClient.get('/automation/stats');
+      // FIXED: Correct endpoint path
+      const response = await apiClient.get('/communication/whatsapp/automation/stats');
       return response.data;
     },
 
     // Get all automation rules
     getRules: async (params = {}) => {
-      const response = await apiClient.get('/automation/rules', {
+      // FIXED: Correct endpoint path
+      const response = await apiClient.get('/communication/whatsapp/automation/rules', {
         params: {
           page: params.page || 1,
           limit: params.limit || 10,
@@ -864,31 +970,36 @@ export const WhatsAppAPI = {
 
     // Get automation rule by ID
     getRule: async (ruleId) => {
-      const response = await apiClient.get(`/automation/rules/${ruleId}`);
+      // FIXED: Correct endpoint path
+      const response = await apiClient.get(`/communication/whatsapp/automation/rules/${ruleId}`);
       return response.data;
     },
 
     // Create automation rule
     createRule: async (ruleData) => {
-      const response = await apiClient.post('/automation/rules', ruleData);
+      // FIXED: Correct endpoint path
+      const response = await apiClient.post('/communication/whatsapp/automation/rules', ruleData);
       return response.data;
     },
 
     // Update automation rule
     updateRule: async (ruleId, ruleData) => {
-      const response = await apiClient.put(`/automation/rules/${ruleId}`, ruleData);
+      // FIXED: Correct endpoint path
+      const response = await apiClient.put(`/communication/whatsapp/automation/rules/${ruleId}`, ruleData);
       return response.data;
     },
 
     // Delete automation rule
     deleteRule: async (ruleId) => {
-      const response = await apiClient.delete(`/automation/rules/${ruleId}`);
+      // FIXED: Correct endpoint path
+      const response = await apiClient.delete(`/communication/whatsapp/automation/rules/${ruleId}`);
       return response.data;
     },
 
     // Get execution logs
     getLogs: async (params = {}) => {
-      const response = await apiClient.get('/automation/logs', {
+      // FIXED: Correct endpoint path
+      const response = await apiClient.get('/communication/whatsapp/automation/logs', {
         params
       });
       return response.data;

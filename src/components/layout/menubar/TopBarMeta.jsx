@@ -26,6 +26,7 @@ const TopBarMeta = () => {
   const [consumptionLoading, setConsumptionLoading] = useState(false);
   const [creditHistory, setCreditHistory] = useState([]);
   const [creditLoading, setCreditLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   // Filters
   const [period, setPeriod] = useState('today');
@@ -98,6 +99,23 @@ const TopBarMeta = () => {
     }
   };
 
+  const syncPhoneNumbers = async () => {
+    try {
+      setSyncing(true);
+      const response = await WhatsAppAPI.tenantMeta.syncPhoneNumbers();
+      if (response.success) {
+        // Refresh dashboard to get updated phone numbers
+        await fetchMetaData();
+        message.success(`Synced ${response.data.synced_count} phone number(s) from Meta`);
+      }
+    } catch (error) {
+      console.error('Error syncing phone numbers:', error);
+      message.error('Failed to sync phone numbers from Meta API');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleMenuClick = (key) => {
     setModalTab(key);
     setModalVisible(true);
@@ -106,6 +124,9 @@ const TopBarMeta = () => {
       fetchConsumptionLogs();
     } else if (key === 'credits') {
       fetchCreditHistory();
+    } else if (key === 'phones') {
+      // Auto-sync phone numbers from Meta API
+      syncPhoneNumbers();
     }
   };
 
@@ -218,7 +239,10 @@ const TopBarMeta = () => {
     name: phone.display_name || phone.verified_name || 'Unnamed',
     quality: phone.quality_rating,
     status: phone.status,
-    photo: phone.profile_photo
+    photo: phone.profile_photo,
+    messagingLimit: phone.messaging_limit,
+    wabaName: phone.waba_name,
+    verifiedName: phone.verified_name
   })) || [];
 
   const dropdownMenu = {
@@ -463,43 +487,122 @@ const TopBarMeta = () => {
             tab={<span><PhoneOutlined /> Phone Numbers</span>}
             key="phones"
           >
-            <Row gutter={[16, 16]}>
-              {phoneNumbersData.map((phone) => (
-                <Col span={8} key={phone.key}>
-                  <Card
-                    size="small"
-                    hoverable
-                    style={{ borderRadius: 12 }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <Avatar
-                        size={48}
-                        src={phone.photo}
-                        style={{ backgroundColor: '#25D366' }}
+            <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ fontSize: 14, color: '#666' }}>
+                {phoneNumbersData.length} phone number(s) connected
+              </div>
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={syncPhoneNumbers}
+                loading={syncing}
+                type="primary"
+              >
+                Sync from Meta
+              </Button>
+            </div>
+
+            {syncing ? (
+              <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+                <Spin size="large" tip="Syncing phone numbers from Meta API..." />
+              </div>
+            ) : (
+              <>
+                <Row gutter={[16, 16]}>
+                  {phoneNumbersData.map((phone) => (
+                    <Col span={12} key={phone.key}>
+                      <Card
+                        size="small"
+                        hoverable
+                        style={{
+                          borderRadius: 12,
+                          border: phone.quality === 'GREEN' ? '2px solid #52c41a' : '1px solid #d9d9d9'
+                        }}
                       >
-                        <PhoneOutlined />
-                      </Avatar>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, fontSize: 14 }}>
-                          {phone.name}
+                        <div style={{ display: 'flex', gap: 12 }}>
+                          <div style={{ position: 'relative' }}>
+                            <Avatar
+                              size={56}
+                              src={phone.photo}
+                              style={{ backgroundColor: '#25D366' }}
+                            >
+                              <PhoneOutlined style={{ fontSize: 24 }} />
+                            </Avatar>
+                            {phone.verifiedName && phone.quality === 'GREEN' && (
+                              <CheckCircleOutlined
+                                style={{
+                                  position: 'absolute',
+                                  bottom: -2,
+                                  right: -2,
+                                  fontSize: 20,
+                                  color: '#52c41a',
+                                  background: 'white',
+                                  borderRadius: '50%'
+                                }}
+                              />
+                            )}
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                              <div>
+                                <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 2 }}>
+                                  {phone.name}
+                                </div>
+                                <div style={{ color: '#666', fontSize: 13 }}>
+                                  {phone.phone}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                              <Tag
+                                icon={phone.quality === 'GREEN' ? <CheckCircleOutlined /> : phone.quality === 'YELLOW' ? <HistoryOutlined /> : <CloseCircleOutlined />}
+                                color={phone.quality === 'GREEN' ? 'success' : phone.quality === 'YELLOW' ? 'warning' : 'error'}
+                                style={{ fontSize: 11, margin: 0 }}
+                              >
+                                {phone.quality}
+                              </Tag>
+                              <Tag
+                                color={phone.status === 'CONNECTED' ? 'processing' : phone.status === 'DISCONNECTED' ? 'default' : 'error'}
+                                style={{ fontSize: 11, margin: 0 }}
+                              >
+                                {phone.status}
+                              </Tag>
+                              <Tag
+                                color="blue"
+                                style={{ fontSize: 11, margin: 0 }}
+                                title="Message Limit Tier"
+                              >
+                                {phone.messagingLimit === 'TIER_UNLIMITED' ? 'UNLIMITED' :
+                                 phone.messagingLimit === 'TIER_100K' ? '100K/day' :
+                                 phone.messagingLimit === 'TIER_10K' ? '10K/day' :
+                                 phone.messagingLimit === 'TIER_1000' ? '1K/day' :
+                                 phone.messagingLimit}
+                              </Tag>
+                            </div>
+
+                            {phone.wabaName && (
+                              <div style={{ marginTop: 6, fontSize: 11, color: '#999' }}>
+                                WABA: {phone.wabaName}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div style={{ color: '#666', fontSize: 12 }}>
-                          {phone.phone}
-                        </div>
-                        <div style={{ marginTop: 4, display: 'flex', gap: 4 }}>
-                          <Tag color={phone.quality === 'GREEN' ? 'green' : phone.quality === 'YELLOW' ? 'yellow' : 'red'} style={{ fontSize: 10, margin: 0 }}>
-                            {phone.quality}
-                          </Tag>
-                          <Tag color={phone.status === 'CONNECTED' ? 'blue' : 'default'} style={{ fontSize: 10, margin: 0 }}>
-                            {phone.status}
-                          </Tag>
-                        </div>
-                      </div>
+                      </Card>
+                    </Col>
+                  ))}
+                </Row>
+
+                {phoneNumbersData.length === 0 && (
+                  <div style={{ textAlign: 'center', padding: '40px 20px', color: '#999' }}>
+                    <PhoneOutlined style={{ fontSize: 48, marginBottom: 16 }} />
+                    <div>No phone numbers connected</div>
+                    <div style={{ marginTop: 8, fontSize: 12 }}>
+                      Click "Sync from Meta" to fetch phone numbers
                     </div>
-                  </Card>
-                </Col>
-              ))}
-            </Row>
+                  </div>
+                )}
+              </>
+            )}
           </Tabs.TabPane>
         </Tabs>
       </Modal>

@@ -357,6 +357,7 @@ import {
   Spin,
 } from "antd";
 import { HiOutlineDocumentText } from "react-icons/hi";
+import { EyeOutlined } from "@ant-design/icons";
 import styled from "styled-components";
 import { useLocation } from "react-router-dom";
 import { IoMdMore, IoMdClose } from "react-icons/io";
@@ -530,12 +531,11 @@ const DrawerContent = styled.div`
   }
 `;
 
-const loading = false;
-
 export default function Preview({ selectedFlow, previewData }) {
   const location = useLocation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [buttonLabel, setButtonLabel] = useState("");
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     selectedScreen: null,
     previewScreen: {},
@@ -544,8 +544,10 @@ export default function Preview({ selectedFlow, previewData }) {
 
   useEffect(() => {
     if (previewData?.screens?.length > 0) {
+      // Match screen by title since screen.id is generated from title (uppercase with underscores)
+      // but selectedFlow.id is just a timestamp
       const selected =
-        previewData.screens.find((screen) => screen.id === selectedFlow?.id) ||
+        previewData.screens.find((screen) => screen.title === selectedFlow?.name) ||
         previewData.screens[0];
 
       setFormData({
@@ -562,7 +564,7 @@ export default function Preview({ selectedFlow, previewData }) {
       });
       setIsDrawerOpen(false);
     }
-  }, [previewData, selectedFlow?.id]);
+  }, [previewData, selectedFlow?.name]);
 
   const handleScreenChange = (value) => {
     const selected = formData.screens.find((screen) => screen.id === value);
@@ -582,33 +584,47 @@ export default function Preview({ selectedFlow, previewData }) {
   };
 
   return (
-    <>
-      <Flex
-        style={{
-          padding: "0px",
-          borderRadius: "5px",
-        }}
-        justify="space-between"
-      >
-        <Title style={{ color: "#000", fontSize: "18px" }} className="p-2">
-          Preview
-        </Title>
-        <Select
-          disabled={!formData.screens.length || !isDrawerOpen}
-          className="mt-2 bg-gray-100"
-          style={{ minWidth: 200 }}
-          value={formData.selectedScreen}
-          onChange={handleScreenChange}
-          placeholder="Select a screen"
-        >
-          {formData.screens.map((screen) => (
-            <Option key={screen.id} value={screen.id}>
-              {screen.title}
-            </Option>
-          ))}
-        </Select>
-      </Flex>
-      <div className="flex justify-center">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full">
+      {/* Preview Header */}
+      <div className="bg-white border-b-2 border-gray-200 p-4">
+        <Flex justify="space-between" align="center">
+          <div className="flex items-center gap-3">
+            <div className="bg-blue-50 p-2.5 rounded-lg border border-blue-200">
+              <EyeOutlined className="text-blue-700 text-lg" />
+            </div>
+            <div>
+              <Title level={4} className="!text-gray-800 !mb-0 !text-lg !font-semibold">
+                Preview
+              </Title>
+              <Typography.Text className="text-gray-500 text-xs">
+                Live WhatsApp Flow preview
+              </Typography.Text>
+            </div>
+          </div>
+        </Flex>
+
+        {formData.screens.length > 0 && (
+          <div className="mt-3">
+            <Select
+              disabled={!formData.screens.length}
+              className="w-full"
+              size="large"
+              value={formData.selectedScreen}
+              onChange={handleScreenChange}
+              placeholder="Select screen to preview"
+            >
+              {formData.screens.map((screen) => (
+                <Option key={screen.id} value={screen.id}>
+                  {screen.title}
+                </Option>
+              ))}
+            </Select>
+          </div>
+        )}
+      </div>
+
+      {/* Preview Content Area */}
+      <div className="flex justify-center items-start p-4 bg-gradient-to-b from-gray-50 to-white" style={{ minHeight: "calc(100vh - 200px)" }}>
         <Spin spinning={loading} tip="Loading preview...">
           <PhoneContainer>
             {/* Enhanced Chat Header */}
@@ -756,6 +772,6 @@ export default function Preview({ selectedFlow, previewData }) {
           </PhoneContainer>
         </Spin>
       </div>
-    </>
+    </div>
   );
 }

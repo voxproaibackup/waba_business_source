@@ -270,11 +270,14 @@ function ReplyMaterial({ setSelectedKeywords = () => {}, mapping }) {
       fetchBots();
     }
   }, [activeTab]);
-  // Handle checkbox selection
-  const handleCheckboxChange = (type, id, checked) => {
+  // Handle checkbox selection - now includes name and url for media preview
+  const handleCheckboxChange = (type, id, checked, name = null, url = null) => {
     if (checked) {
-      setSelectedItems((prev) => [...prev, { type, id }]);
-      setSelectedKeywords((prev) => [...prev, { type, id }]);
+      const newItem = { type, id };
+      if (name) newItem.name = name;
+      if (url) newItem.url = url;  // ← Added URL for media preview
+      setSelectedItems((prev) => [...prev, newItem]);
+      setSelectedKeywords((prev) => [...prev, newItem]);
     } else {
       setSelectedItems((prev) =>
         prev.filter((item) => !(item.type === type && item.id === id))
@@ -443,7 +446,8 @@ function ReplyMaterial({ setSelectedKeywords = () => {}, mapping }) {
                         handleCheckboxChange(
                           "bot",
                           bot.id,
-                          !isItemSelected("bot", bot.id)
+                          !isItemSelected("bot", bot.id),
+                          bot.name  // ← Added bot name for display
                         )
                       }
                       className="rounded shadow-sm"
@@ -454,15 +458,6 @@ function ReplyMaterial({ setSelectedKeywords = () => {}, mapping }) {
                     {bot.name}
                   </h3>
                 </div>
-                {hoveredBotId === bot.id && (
-                  <button
-                    onClick={() => navigate("/chatbot")}
-                    className="p-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md shadow-sm transition-colors"
-                    title="Edit Bot"
-                  >
-                    <Edit3 size={16} />
-                  </button>
-                )}
               </div>
 
               <div className="space-y-2">

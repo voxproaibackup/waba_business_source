@@ -63,7 +63,7 @@
 import React, { useState, useEffect } from "react";
 import { Row, Col, Typography, Card, Button, Space, Tabs } from "antd";
 import { useDispatch } from "react-redux";
-import { startGetFlowDetails } from "../../../../actions/whatsApp/Flows";
+import { startGetFlowDetails, startGetFlowList } from "../../../../actions/whatsApp/Flows";
 import AddFlows from "./AddFlows";
 import EnhancedFlowsList from "../EnhancedFlowsList";
 import EnhancedFlowPreview from "../EnhancedFlowPreview";
@@ -75,6 +75,12 @@ const FlowIndex = () => {
   const [selectedFlow, setSlectedFlow] = useState(null);
   const [previewData, setPreviewData] = useState({});
   const [activeTab, setActiveTab] = useState("flows");
+
+  // Load flows on initial mount
+  useEffect(() => {
+    console.log('🚀 FlowIndex: Component mounted, loading initial flows');
+    dispatch(startGetFlowList({}));
+  }, [dispatch]);
 
   useEffect(() => {
     if (selectedFlow) {
@@ -97,6 +103,14 @@ const FlowIndex = () => {
     }
   }, [dispatch, selectedFlow]);
 
+  // Reload flows when switching to "flows" tab
+  useEffect(() => {
+    if (activeTab === "flows") {
+      console.log('🔄 FlowIndex: Reloading flows for "flows" tab');
+      dispatch(startGetFlowList({}));
+    }
+  }, [activeTab, dispatch]);
+
   const handleFlowSelect = (flowId) => {
     setSlectedFlow(flowId);
     // Find the selected flow data for preview
@@ -112,6 +126,8 @@ const FlowIndex = () => {
   const handleFlowCreated = () => {
     // Switch to All Flows tab after successful creation
     setActiveTab("flows");
+    // Force reload flows list
+    dispatch(startGetFlowList({}));
   };
 
   return (

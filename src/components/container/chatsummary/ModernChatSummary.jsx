@@ -38,6 +38,7 @@ import {
 import styled from 'styled-components';
 import { useDispatch, useSelector } from 'react-redux';
 import { getChatSummary, getLiveConversations, getAnalyticsReport } from '../../../actions/whatsApp/DashboardActions';
+import LiveConversations from './LiveConversations';
 
 const { Title, Text, Paragraph } = Typography;
 const { Option } = Select;
@@ -375,121 +376,7 @@ const ModernChatSummary = () => {
     {
       key: 'conversations',
       label: 'Live Conversations',
-      children: (
-        <Row gutter={[24, 24]}>
-          {selectedAgent && (
-            <>
-              <Col xs={24} lg={12}>
-                <ContactListCard
-                  title={
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span>Contacts - {selectedAgent.name}</span>
-                      <Input
-                        placeholder="Search contacts..."
-                        prefix={<SearchOutlined />}
-                        style={{ width: 200 }}
-                      />
-                    </div>
-                  }
-                >
-                  <List
-                    dataSource={contacts}
-                    renderItem={contact => (
-                      <List.Item
-                        onClick={() => setSelectedContact(contact)}
-                        style={{ 
-                          background: selectedContact?.id === contact.id ? '#f0f9ff' : 'white',
-                          borderLeft: selectedContact?.id === contact.id ? '4px solid #25D366' : '4px solid transparent'
-                        }}
-                      >
-                        <List.Item.Meta
-                          avatar={<Avatar icon={<UserOutlined />} />}
-                          title={
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                              <Text strong>{contact.name}</Text>
-                              {contact.unreadCount > 0 && (
-                                <Badge count={contact.unreadCount} size="small" />
-                              )}
-                            </div>
-                          }
-                          description={
-                            <div>
-                              <div><PhoneOutlined /> {contact.phone}</div>
-                              <div><MailOutlined /> {contact.email}</div>
-                              <div style={{ marginTop: 8 }}>
-                                <StatusBadge 
-                                  status={contact.status === 'active' ? 'success' : 'default'} 
-                                  text={`Last active: ${contact.lastActive}`}
-                                />
-                              </div>
-                            </div>
-                          }
-                        />
-                      </List.Item>
-                    )}
-                  />
-                </ContactListCard>
-              </Col>
-              
-              <Col xs={24} lg={12}>
-                <ChatPreviewCard
-                  title={selectedContact ? `Chat with ${selectedContact.name}` : 'Select a contact'}
-                >
-                  {selectedContact ? (
-                    <div>
-                      <div style={{ marginBottom: 16, padding: 16, background: '#f8f9fa', borderRadius: 8 }}>
-                        <Title level={5} style={{ margin: 0, color: '#2c3e50' }}>{selectedContact.name}</Title>
-                        <Text type="secondary">Total Messages: {selectedContact.totalMessages}</Text>
-                      </div>
-                      
-                      <div style={{ height: 400, overflowY: 'auto' }}>
-                        {messages.map(message => (
-                          <div 
-                            key={message.id}
-                            style={{
-                              marginBottom: 12,
-                              padding: 12,
-                              borderRadius: 8,
-                              backgroundColor: message.type === 'outgoing' ? '#dcf8c6' : '#f1f1f1',
-                              marginLeft: message.type === 'outgoing' ? '20%' : 0,
-                              marginRight: message.type === 'incoming' ? '20%' : 0
-                            }}
-                          >
-                            <Text strong>{message.sender}</Text>
-                            <br />
-                            <Text>{message.message}</Text>
-                            <br />
-                            <Text type="secondary" style={{ fontSize: '12px' }}>{message.time}</Text>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div style={{ textAlign: 'center', padding: 40, color: '#999' }}>
-                      <MessageOutlined style={{ fontSize: 48, marginBottom: 16 }} />
-                      <br />
-                      Select an agent and contact to view conversation
-                    </div>
-                  )}
-                </ChatPreviewCard>
-              </Col>
-            </>
-          )}
-          
-          {!selectedAgent && (
-            <Col span={24}>
-              <div style={{ textAlign: 'center', padding: 60, color: '#999' }}>
-                <TeamOutlined style={{ fontSize: 64, marginBottom: 24 }} />
-                <br />
-                <Title level={3} style={{ color: '#999' }}>Select an Agent</Title>
-                <Paragraph style={{ color: '#999' }}>
-                  Choose an agent from the "Agent Performance" tab to view their conversations
-                </Paragraph>
-              </div>
-            </Col>
-          )}
-        </Row>
-      )
+      children: <LiveConversations />
     }
   ];
 

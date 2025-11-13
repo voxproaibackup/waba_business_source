@@ -28,7 +28,7 @@ import { RxDragHandleDots2 } from "react-icons/rx";
 import { HiOutlineDocumentAdd } from "react-icons/hi";
 import { styled } from "@stitches/react";
 
-const { Text, Title } = Typography;
+const { Title } = Typography;
 
 // Enhanced styled components with modern design patterns
 const StyledButton = styled(Button, {
@@ -293,142 +293,122 @@ export default function Screens({ flows, setFlows, setSelectedFlow }) {
   };
 
   return (
-    <div className="p-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 rounded-2xl shadow-2xl border border-white/20 backdrop-blur-sm">
-      <HeaderContainer>
-        <Flex justify="space-between" align="center" className="relative z-10">
-          <Flex align="center" gap="12px">
-            <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-              <AppstoreOutlined className="text-white text-xl" />
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-full">
+      {/* Clean Header */}
+      <div className="bg-white border-b-2 border-gray-200 p-4">
+        <Flex justify="space-between" align="center" className="mb-3">
+          <div className="flex items-center gap-3">
+            <div className="bg-purple-50 p-2.5 rounded-lg border border-purple-200">
+              <AppstoreOutlined className="text-purple-700 text-lg" />
             </div>
             <div>
-              <Title
-                level={2}
-                className="!text-white !mb-1 !text-2xl font-bold tracking-tight"
-              >
-                Screen Manager
+              <Title level={4} className="!text-gray-800 !mb-0 !text-lg !font-semibold">
+                Screens
               </Title>
-              <Text className="text-blue-100 text-sm font-medium">
-                {flows.length} {flows.length === 1 ? "screen" : "screens"}{" "}
-                available
-              </Text>
+              <Typography.Text className="text-gray-500 text-xs">
+                {flows.length} {flows.length === 1 ? "screen" : "screens"} configured
+              </Typography.Text>
             </div>
-          </Flex>
-
-          <StyledButton
-            type="primary"
-            size="large"
-            icon={<PlusOutlined />}
-            onClick={showAddModal}
-            className="!bg-white/20 !border-white/30 !text-white hover:!bg-white/30 hover:!border-white/50 backdrop-blur-sm shadow-lg"
-          >
-            Add New Screen
-          </StyledButton>
+          </div>
         </Flex>
-      </HeaderContainer>
 
-      <StyledCard>
-        <StyledList
-          className="thin-chat-scrollbar"
-          locale={{
-            emptyText: (
-              <EmptyStateContainer>
-                <div className="relative z-10">
-                  <div className="mb-6">
-                    <FileTextOutlined className="text-6xl text-slate-400 mb-4" />
-                  </div>
-                  <Title level={3} className="!text-slate-600 !mb-2">
-                    No Screens Available
-                  </Title>
-                  <Text className="text-slate-500 text-base mb-6 block">
-                    Create your first screen to start building your flow
-                  </Text>
-                  <StyledButton
-                    type="primary"
-                    size="large"
-                    icon={<PlusOutlined />}
-                    onClick={showAddModal}
-                    className="!bg-gradient-to-r !from-blue-500 !to-purple-600 !border-none hover:!from-purple-600 hover:!to-blue-500 shadow-xl"
+        <Button
+          type="primary"
+          size="large"
+          block
+          icon={<PlusOutlined />}
+          onClick={showAddModal}
+          className="!bg-purple-600 hover:!bg-purple-700 !border-purple-600 hover:!border-purple-700 !h-10 !rounded-lg !font-semibold !text-sm shadow-md hover:shadow-lg transition-all"
+        >
+          Add New Screen
+        </Button>
+      </div>
+
+      {/* Screens List */}
+      <div className="bg-white p-2">
+        <div className="space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto thin-chat-scrollbar pr-1">
+          {flows.length === 0 ? (
+            <div className="text-center py-12 px-4">
+              <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-purple-100 to-purple-50 flex items-center justify-center border-2 border-purple-200">
+                <FileTextOutlined className="text-4xl text-purple-600" />
+              </div>
+              <Title level={5} className="!text-gray-700 !mb-2 !font-semibold">
+                No Screens Yet
+              </Title>
+              <Typography.Text className="text-gray-500 text-sm block">
+                Click "Add New Screen" to get started
+              </Typography.Text>
+            </div>
+          ) : (
+            flows.map((item, index) => (
+              <div
+                key={item.id}
+                onClick={() => handleSelect(item)}
+                className={`group cursor-pointer rounded-lg border-2 transition-all duration-200 ${
+                  item.selected
+                    ? "border-purple-400 bg-purple-50 shadow-md"
+                    : "border-gray-200 bg-white hover:border-purple-300 hover:shadow-sm"
+                }`}
+              >
+                <div className="flex items-center gap-3 p-3">
+                  {/* Number Badge */}
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center shadow-sm flex-shrink-0 ${
+                      item.selected
+                        ? "bg-purple-600 text-white"
+                        : "bg-gray-100 text-gray-700"
+                    }`}
                   >
-                    Create First Screen
-                  </StyledButton>
-                </div>
-              </EmptyStateContainer>
-            ),
-          }}
-          dataSource={flows}
-          renderItem={(item, index) => (
-            <List.Item
-              onClick={() => handleSelect(item)}
-              className="!border-0 !p-0 cursor-pointer group !block"
-              style={{ width: "100%", marginBottom: "0px" }}
-            >
-              <ListItemContainer className={item.selected ? "selected" : ""}>
-                <div className="flex items-center gap-4 w-full">
-                  {/* Left side - Drag handle and number */}
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-900 to-green-700 flex items-center justify-center shadow-lg flex-shrink-0">
-                      <Text className="text-white font-bold text-sm">
-                        {index + 1}
-                      </Text>
-                    </div>
+                    <Typography.Text className="font-bold text-sm" style={{ color: "inherit" }}>
+                      {index + 1}
+                    </Typography.Text>
                   </div>
 
-                  {/* Middle - Content */}
+                  {/* Screen Name */}
                   <div className="flex-1 min-w-0">
-                    <Flex
-                      align="center"
-                      justify="space-between"
-                      className="w-full mb-2"
+                    <Typography.Text
+                      strong
+                      className={`text-sm block truncate ${
+                        item.selected ? "text-purple-900" : "text-gray-800"
+                      }`}
+                      title={item.name}
                     >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <Text
-                          strong
-                          className={`text-lg ${
-                            item.selected ? "text-green-900" : "text-slate-700"
-                          } transition-colors truncate`}
-                          title={item.name}
-                        >
-                          {item.name}
-                        </Text>
-                        {item.selected && (
-                          <Badge
-                            count="Active"
-                            style={{
-                              backgroundColor: "#22c55e",
-                              fontSize: "11px",
-                              fontWeight: 600,
-                              padding: "0 8px",
-                              height: "20px",
-                              lineHeight: "20px",
-                              flexShrink: 0,
-                            }}
-                          />
-                        )}
-                      </div>
-                    </Flex>
+                      {item.name}
+                    </Typography.Text>
+                    {item.selected && (
+                      <Badge
+                        count="Active"
+                        style={{
+                          backgroundColor: "#9333ea",
+                          fontSize: "10px",
+                          fontWeight: 600,
+                          padding: "0 6px",
+                          height: "18px",
+                          lineHeight: "18px",
+                          marginTop: "4px",
+                        }}
+                      />
+                    )}
                   </div>
 
-                  {/* Right side - Delete button */}
-                  <div className="flex-shrink-0 ml-4">
-                    <Tooltip title="Delete Screen">
-                      <Avatar
-                        size="small"
-                        type="text"
-                        icon={<DeleteFilled className="text-red-800" />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRemove(item.id);
-                        }}
-                        className="!w-9 !h-9 !rounded-full !flex !items-center !justify-center transition-all duration-300 hover:!bg-red-100 hover:!scale-110 hover:!shadow-lg group-hover:!opacity-100 !opacity-70 bg-red-50"
-                      />
-                    </Tooltip>
-                  </div>
+                  {/* Delete Button */}
+                  <Tooltip title="Delete Screen">
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemove(item.id);
+                      }}
+                      className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center hover:bg-red-100 hover:scale-110 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                    >
+                      <DeleteFilled className="text-red-600 text-sm" />
+                    </div>
+                  </Tooltip>
                 </div>
-              </ListItemContainer>
-            </List.Item>
+              </div>
+            ))
           )}
-        />
-      </StyledCard>
+        </div>
+      </div>
 
       <Modal
         title={
@@ -437,13 +417,13 @@ export default function Screens({ flows, setFlows, setSelectedFlow }) {
               <HiOutlineDocumentAdd className="text-blue-600 text-lg" />
             </div>
             <div>
-              <Text className="text-lg font-semibold text-slate-800">
+              <Typography.Text className="text-lg font-semibold text-slate-800">
                 Create New Screen
-              </Text>
+              </Typography.Text>
               <br />
-              <Text className="text-sm text-slate-500">
+              <Typography.Text className="text-sm text-slate-500">
                 Add a new screen to your flow
-              </Text>
+              </Typography.Text>
             </div>
           </Flex>
         }
@@ -476,9 +456,9 @@ export default function Screens({ flows, setFlows, setSelectedFlow }) {
           <Form.Item
             name="flowName"
             label={
-              <Text className="text-base font-semibold text-slate-700">
+              <Typography.Text className="text-base font-semibold text-slate-700">
                 Screen Name
-              </Text>
+              </Typography.Text>
             }
             rules={[
               { required: true, message: "Please enter a screen name" },

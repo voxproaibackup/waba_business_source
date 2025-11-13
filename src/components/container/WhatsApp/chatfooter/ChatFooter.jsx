@@ -298,6 +298,9 @@ const ChatFooter = ({
   const [showMediaLibrary, setShowMediaLibrary] = useState(false);
 
   const handleSendMedia = () => {
+    // ✅ ADDED: Get window status for billing
+    const windowStatus = checkConversationWindow();
+
     let formData;
     if (mediaType === "image") {
       const imageFormData = {
@@ -308,15 +311,9 @@ const ChatFooter = ({
         image: {
           id: selectedMedia?.mediaId,
         },
+        conversation_type: windowStatus.conversationType // ✅ ADDED for billing
       };
       formData = imageFormData;
-      // dispatch(startGetWhatsAppSendMsg(formData)).then((result) => {
-      //   if (result.meta.requestStatus === "fulfilled") {
-      //     dispatch(startGetWhatsAppMsgList({ msgFrom: contact.phone_number }));
-      //     imageOnClose();
-      //     setSelectedImage(null);
-      //   }
-      // });
     } else if (mediaType === "audio") {
       const audioFormData = {
         messaging_product: "whatsapp",
@@ -326,6 +323,7 @@ const ChatFooter = ({
         audio: {
           id: selectedMedia?.mediaId,
         },
+        conversation_type: windowStatus.conversationType // ✅ ADDED for billing
       };
       formData = audioFormData;
     } else if (mediaType === "video") {
@@ -338,6 +336,7 @@ const ChatFooter = ({
           // "caption": "<VIDEO_CAPTION_TEXT>",
           id: selectedMedia?.mediaId,
         },
+        conversation_type: windowStatus.conversationType // ✅ ADDED for billing
       };
       formData = videoFormData;
     } else if (mediaType === "document") {
@@ -351,6 +350,7 @@ const ChatFooter = ({
           // "caption": "Test",
           // "filename": "test.pdf"
         },
+        conversation_type: windowStatus.conversationType // ✅ ADDED for billing
       };
       formData = documentFormData;
     } else if (mediaType === "sticker") {
@@ -362,11 +362,14 @@ const ChatFooter = ({
         sticker: {
           id: selectedMedia?.mediaId,
         },
+        conversation_type: windowStatus.conversationType // ✅ ADDED for billing
       };
       formData = stickerFormData;
     } else {
       console.log("No media Selected to send");
     }
+
+    console.log("📤 Sending media with billing:", formData);
     dispatch(startGetWhatsAppSendMsg(formData)).then((result) => {
       if (result.meta.requestStatus === "fulfilled") {
         dispatch(startGetWhatsAppMsgList({ msgFrom: contact.phone_number }));
@@ -389,6 +392,9 @@ const ChatFooter = ({
   };
 
   const handleForwardSend = () => {
+    // ✅ ADDED: Get window status for billing (using forwardContact)
+    const windowStatus = checkConversationWindow();
+
     const textMsgFormat = {
       messaging_product: "whatsapp",
       recipient_type: "individual",
@@ -398,8 +404,9 @@ const ChatFooter = ({
         preview_url: false,
         body: JSON.parse(selectedMsg[0]?.msgTypeData)?.body,
       },
+      conversation_type: windowStatus.conversationType // ✅ ADDED for billing
     };
-    console.log(textMsgFormat, "this is send message");
+    console.log("📤 Forwarding message with billing:", textMsgFormat);
     dispatch(startGetWhatsAppSendMsg(textMsgFormat)).then((result) => {
       if (result.meta.requestStatus === "fulfilled") {
         setInputText("");
@@ -431,6 +438,9 @@ const ChatFooter = ({
 
   const handleSendReply = () => {
     if (selectedReply) {
+      // ✅ ADDED: Get window status for billing
+      const windowStatus = checkConversationWindow();
+
       const textMsgFormat = {
         messaging_product: "whatsapp",
         recipient_type: "individual",
@@ -440,7 +450,9 @@ const ChatFooter = ({
           preview_url: false,
           body: `${selectedReply?.reply}`,
         },
+        conversation_type: windowStatus.conversationType // ✅ ADDED for billing
       };
+      console.log("📤 Sending quick reply with billing:", textMsgFormat);
       dispatch(startGetWhatsAppSendMsg(textMsgFormat)).then((result) => {
         if (result.meta.requestStatus === "fulfilled") {
           setSelectedReply(null);
@@ -518,6 +530,50 @@ const ChatFooter = ({
     </Menu>
   );
 
+  // ========== 24-HOUR WINDOW BILLING HELPER ==========
+  // Helper function to check conversation window and determine billing type
+  const checkConversationWindow = () => {
+    // Get last message timestamp from contact object
+    const lastMessageTime = contact?.last_message_at || contact?.last_message_timestamp || contact?.lastMessageAt;
+
+    if (!lastMessageTime) {
+      // No previous messages - can send freely (user just contacted us)
+      return {
+        isExpired: false,
+        canSendRegular: true,
+        conversationType: "service", // FREE - user-initiated
+        hoursRemaining: 24,
+        requiresTemplate: false
+      };
+    }
+
+    const now = new Date();
+    const lastMessage = new Date(lastMessageTime);
+    const hoursSinceLastMessage = (now - lastMessage) / (1000 * 60 * 60);
+    const hoursRemaining = Math.max(0, 24 - hoursSinceLastMessage);
+
+    if (hoursSinceLastMessage > 24) {
+      // Window EXPIRED - must use template (charged)
+      return {
+        isExpired: true,
+        canSendRegular: false,
+        conversationType: "utility", // CHARGED - outside window
+        hoursRemaining: 0,
+        requiresTemplate: true,
+        billingWarning: "⚠️ 24-hour window expired. Template message will incur charges."
+      };
+    } else {
+      // Window ACTIVE - can send free messages
+      return {
+        isExpired: false,
+        canSendRegular: true,
+        conversationType: "service", // FREE - within window
+        hoursRemaining: hoursRemaining,
+        requiresTemplate: false
+      };
+    }
+  };
+
   //this is for send normal message and reply for individual message
   const handleSendMessage = () => {
     if (selectedFiles.length > 0 && caption.trim()) {
@@ -536,6 +592,9 @@ const ChatFooter = ({
       setCaption("");
     } else if (inputText) {
       if (replyMessage) {
+        // ✅ ADDED: Get window status for billing
+        const windowStatus = checkConversationWindow();
+
         const replyTextFormat = {
           messaging_product: "whatsapp",
           recipient_type: "individual",
@@ -548,7 +607,9 @@ const ChatFooter = ({
             preview_url: false,
             body: `${inputText}`,
           },
+          conversation_type: windowStatus.conversationType // ✅ ADDED for billing
         };
+        console.log("📤 Sending reply with billing:", replyTextFormat);
         dispatch(startGetWhatsAppSendMsg(replyTextFormat)).then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
             setInputText("");
@@ -556,6 +617,30 @@ const ChatFooter = ({
           }
         });
       } else if (!replyMessage) {
+        // ✅ ADDED: Check 24-hour window before sending
+        const windowStatus = checkConversationWindow();
+
+        if (windowStatus.requiresTemplate) {
+          // ✅ ADDED: Block regular messages, show template requirement
+          AntdModal.warning({
+            title: '24-Hour Window Expired',
+            content: (
+              <div>
+                <p>This conversation window has expired. You must use a pre-approved template to continue.</p>
+                <p style={{ color: '#ff4d4f', fontWeight: 'bold', marginTop: 12 }}>
+                  {windowStatus.billingWarning}
+                </p>
+              </div>
+            ),
+            okText: 'Use Template',
+            onOk: () => {
+              setTemplateModal(true); // Open template modal
+            }
+          });
+          return; // ✅ STOP regular message send
+        }
+
+        // ✅ ADDED: Include conversation_type for billing
         const textMsgFormat = {
           messaging_product: "whatsapp",
           recipient_type: "individual",
@@ -565,8 +650,10 @@ const ChatFooter = ({
             preview_url: false,
             body: `${inputText}`,
           },
+          conversation_type: windowStatus.conversationType // ✅ ADDED: service (free) or utility (charged)
         };
-        console.log(textMsgFormat, "this is send message");
+
+        console.log("📤 Sending message with billing:", textMsgFormat);
         dispatch(startGetWhatsAppSendMsg(textMsgFormat)).then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
             setInputText("");
@@ -1318,7 +1405,7 @@ const ChatFooter = ({
           </Col>
         </Row>
       </AntdModal>
-      {console.log(selectedTemplate, "this is Templateeeee")}
+      {/* REMOVED: Debug spam - {console.log(selectedTemplate, "this is Templateeeee")} */}
     </>
   );
 };

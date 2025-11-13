@@ -13,16 +13,14 @@ import {
 
 const { Option } = Select;
 import { UploadOutlined } from "@ant-design/icons";
-import { useDispatch } from "react-redux";
 import showNotification from "../../common/SuccessSnac/Notification";
-import { useSelector } from "react-redux";
 import { RxReset } from "react-icons/rx";
 import { AiOutlineSelect } from "react-icons/ai";
 import {
   SubmitButton,
   StyledLoginButton,
 } from "../../common/styles/GlobalStyles";
-import { startAddFile } from "../../../actions/TemplateMedia/TemplateMedia";
+import WhatsAppAPI from "../../../services/api/whatsappAPI";
 import {
   FileImageOutlined,
   VideoCameraOutlined,
@@ -31,11 +29,10 @@ import {
   PushpinOutlined,
 } from "@ant-design/icons";
 
-export default function AddTemplateMedia({ close }) {
+export default function AddTemplateMedia({ close, onUploadSuccess }) {
   const [form] = Form.useForm();
-  const dispatch = useDispatch();
   const [selectedOption, setSelectedOption] = useState("");
-  const loading = useSelector((state) => state.TemplateMediaUploading?.AddLoad);
+  const [loading, setLoading] = useState(false);
   const handleOptionChange = (value) => {
     setSelectedOption(value);
     form.resetFields(["file"]);
@@ -203,22 +200,44 @@ export default function AddTemplateMedia({ close }) {
       }
     }
     if (file) {
-      const file_length = file.size;
-      const file_type = file.type;
       const formData = new FormData();
       formData.append("file", file);
 
-      dispatch(startAddFile(formData)).then((res) => {
-        if (res.meta.requestStatus === "fulfilled") {
+      setLoading(true);
+      console.log('📤 Uploading template media:', file.name);
+
+      WhatsAppAPI.templateMedia
+        .upload(formData)
+        .then((response) => {
+          console.log('✅ Upload response:', response);
+
+          if (response.success) {
+            showNotification({
+              type: "success",
+              message: "Success",
+              description: "File Uploaded Successfully",
+            });
+            form.resetFields();
+            close();
+            // Trigger refresh in parent component
+            if (onUploadSuccess) {
+              onUploadSuccess();
+            }
+          } else {
+            throw new Error(response.message || "Upload failed");
+          }
+        })
+        .catch((error) => {
+          console.error('❌ Upload error:', error);
           showNotification({
-            type: "success",
-            message: "Success",
-            description: "File Uploaded Successfully",
+            type: "error",
+            message: "Upload Failed",
+            description: error.response?.data?.message || error.message || "Failed to upload file",
           });
-          form.resetFields();
-          close();
-        }
-      });
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
   };
   console.log(loading, "lo");

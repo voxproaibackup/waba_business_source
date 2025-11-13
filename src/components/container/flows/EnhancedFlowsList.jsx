@@ -149,10 +149,21 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
 
   const data = getList?.data || [];
 
+  // FIXED: Issue #23 - Removed duplicate fetch, single useEffect for initial load
   useEffect(() => {
+    console.log('✅ EnhancedFlowsList: Component mounted, loading flows');
     dispatch(startGetFlowList(filters));
     dispatch(startGetFlowCategories());
-  }, [dispatch]);
+  }, []);
+
+  // Reload when filters change (but not on mount)
+  useEffect(() => {
+    // Skip if this is the initial render (filters are default)
+    if (filters.status !== 'all' || filters.category !== 'all') {
+      console.log('🔄 EnhancedFlowsList: Filters changed, reloading flows...', filters);
+      dispatch(startGetFlowList(filters));
+    }
+  }, [filters.status, filters.category]);
 
   useEffect(() => {
     if (error) {
@@ -213,6 +224,30 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
     }
   };
 
+  // FIXED: Issue #24-25 - Added missing handleDeprecate function
+  const handleDeprecate = async (flowId) => {
+    Modal.confirm({
+      title: 'Deprecate Flow',
+      content: 'Are you sure you want to deprecate this flow? Users will no longer be able to access it.',
+      okText: 'Deprecate',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          // Update flow status to DEPRECATED
+          await dispatch(startPublishFlowDetails({
+            id: flowId,
+            status: 'DEPRECATED'
+          })).unwrap();
+          message.success("Flow deprecated successfully!");
+          dispatch(startGetFlowList(filters));
+        } catch (error) {
+          console.error('Error deprecating flow:', error);
+          message.error("Failed to deprecate flow");
+        }
+      },
+    });
+  };
+
   const getStatusColor = (status) => {
     switch (status?.toUpperCase()) {
       case 'PUBLISHED': return '#52c41a';
@@ -252,6 +287,14 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
 
   const getActionMenu = (flow) => (
     <Menu style={{ minWidth: 180, borderRadius: 8 }}>
+      <Menu.Item
+        key="edit"
+        icon={<EditFilled style={{ color: "#1890ff" }} />}
+        onClick={() => navigate(`/screens/${flow.id}`)}
+      >
+        <Text type="secondary">Edit</Text>
+      </Menu.Item>
+
       {flow.status?.toUpperCase() === "PUBLISHED" ? (
         <Menu.Item
           key="deprecate"
@@ -261,23 +304,14 @@ const EnhancedFlowsList = ({ setSlectedFlow }) => {
           <Text type="secondary">Deprecate</Text>
         </Menu.Item>
       ) : (
-        <>
-          <Menu.Item
-            key="publish"
-            icon={<MdOutlinePublish style={{ color: "#52c41a" }} />}
-            onClick={() => handlePublish(flow.id)}
-            disabled={publishLoad}
-          >
-            <Text type="secondary">Publish</Text>
-          </Menu.Item>
-          <Menu.Item
-            key="edit"
-            icon={<EditFilled style={{ color: "#1890ff" }} />}
-            onClick={() => navigate(`/screens/${flow.id}`)}
-          >
-            <Text type="secondary">Edit</Text>
-          </Menu.Item>
-        </>
+        <Menu.Item
+          key="publish"
+          icon={<MdOutlinePublish style={{ color: "#52c41a" }} />}
+          onClick={() => handlePublish(flow.id)}
+          disabled={publishLoad}
+        >
+          <Text type="secondary">Publish</Text>
+        </Menu.Item>
       )}
 
       <Menu.Divider />

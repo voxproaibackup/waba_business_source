@@ -75,31 +75,100 @@ const OperatorAssignment = ({
     setIsModalOpen(true);
   };
 
-  const deleteCard = (index) => {
-    setOperatorCards((prev) => prev.filter((_, i) => i !== index));
-    setSelectedItems((prev) => prev.filter((i) => i !== index));
-    message.success("Operator deleted successfully");
+  // FIXED: Issue #34 - Delete operator via API
+  const deleteCard = async (index) => {
+    const operator = operatorCards[index];
+    if (!operator || !operator.id) {
+      message.error("Cannot delete operator - invalid ID");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await axios.delete(`${API_URL}/users/${operator.id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.data.success) {
+        message.success("Operator deleted successfully");
+        fetchOperators(); // Refresh list
+      } else {
+        message.error(response.data.message || "Failed to delete operator");
+      }
+    } catch (error) {
+      console.error("Error deleting operator:", error);
+      message.error("Failed to delete operator");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleModalOk = () => {
-    form.validateFields().then((values) => {
+  // FIXED: Issue #34 - Create/Update operator via API
+  const handleModalOk = async () => {
+    try {
+      const values = await form.validateFields();
+      setLoading(true);
+
       const operatorData = {
-        ...values,
+        first_name: values.name?.split(' ')[0] || values.name,
+        last_name: values.name?.split(' ').slice(1).join(' ') || '',
+        email: values.email,
+        phone: values.phone || '',
+        designation: values.role,
+        role: values.role,
         status: values.status || "active",
       };
 
       if (editingIndex !== null) {
-        setOperatorCards((prev) =>
-          prev.map((card, i) => (i === editingIndex ? operatorData : card))
+        // Update existing operator
+        const operator = operatorCards[editingIndex];
+        const response = await axios.put(
+          `${API_URL}/users/${operator.id}`,
+          operatorData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          }
         );
-        message.success("Operator updated successfully");
+
+        if (response.data.success) {
+          message.success("Operator updated successfully");
+          fetchOperators(); // Refresh list
+        } else {
+          message.error(response.data.message || "Failed to update operator");
+        }
       } else {
-        setOperatorCards((prev) => [...prev, operatorData]);
-        message.success("Operator added successfully");
+        // Create new operator
+        const response = await axios.post(
+          `${API_URL}/users`,
+          operatorData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+
+        if (response.data.success) {
+          message.success("Operator added successfully");
+          fetchOperators(); // Refresh list
+        } else {
+          message.error(response.data.message || "Failed to add operator");
+        }
       }
+
       setIsModalOpen(false);
       form.resetFields();
-    });
+      setEditingIndex(null);
+    } catch (error) {
+      console.error("Error saving operator:", error);
+      message.error("Failed to save operator. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getInitials = (name) => {
@@ -150,9 +219,9 @@ const OperatorAssignment = ({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-h-[600px] overflow-y-auto thin-scrollbar p-3">
           {operatorCards.map((operator, index) => (
           <Card
-            key={index}
+            key={operator.id || index}
             className={`relative group hover:shadow-xl transition-all duration-300 border-0 shadow-md ${
-              isItemSelected("operator", index)
+              isItemSelected("operator", operator.id)
                 ? "ring-2 ring-green-900 bg-blue-50"
                 : "hover:bg-white"
             }`}
@@ -162,12 +231,13 @@ const OperatorAssignment = ({
             {/* Checkbox */}
             <div className="absolute top-4 left-4 z-10">
               <Checkbox
-                checked={isItemSelected("operator", index)}
+                checked={isItemSelected("operator", operator.id)}
                 onChange={() =>
                   handleCheckboxChange(
                     "operator",
-                    index,
-                    !isItemSelected("operator", index)
+                    operator.id,
+                    !isItemSelected("operator", operator.id),
+                    operator.name  // ← Added operator name for display
                   )
                 }
                 className="scale-110"

@@ -97,7 +97,7 @@ const ImageTab = ({ handleCheckboxChange, isItemSelected, mapping }) => {
     // Update parent component checkboxes
     selected.forEach((img) => {
       if (!isItemSelected("image", img.mediaId)) {
-        handleCheckboxChange("image", img.mediaId, true);
+        handleCheckboxChange("image", img.mediaId, true, img.title || img.fileName, img.url);  // ← Added image URL for preview
       }
     });
 

@@ -28,6 +28,7 @@ import {
   resetGetMedia,
   startGetMessageAsRead,
 } from "../../../../actions/whatsApp/chat";
+import { startAgentMarkAsRead } from "../../../../actions/whatsApp/agentChat";
 import View from "../../Template/list/View";
 import MessageInfo from "../messageInfo/MessageInfo";
 import { isJsonString } from "../../../common/isjsonstring/isJsonString";
@@ -58,7 +59,13 @@ const MessageItem = ({
   const handleMessageRead = (msg) => {
     console.log(msg);
     if (contact?.unreadCount !== "0") {
-      dispatch(startGetMessageAsRead({ phoneNum: contact?.phone_number })).then(
+      // Use agent endpoint for agents, admin endpoint for admins
+      const userRole = localStorage.getItem("role") || localStorage.getItem("user_type");
+      const isAgent = userRole?.toLowerCase() === "agent";
+
+      const markAsReadAction = isAgent ? startAgentMarkAsRead : startGetMessageAsRead;
+
+      dispatch(markAsReadAction({ phoneNum: contact?.phone_number })).then(
         (result) => {
           if (result?.meta?.requestStatus === "fulfilled") {
             console.log(result?.payload);

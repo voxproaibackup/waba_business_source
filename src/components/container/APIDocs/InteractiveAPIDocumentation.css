@@ -1,0 +1,210 @@
+/* Interactive API Documentation Styles */
+
+.api-docs-container {
+  background: #f0f2f5;
+  min-height: 100vh;
+}
+
+.api-docs-sidebar {
+  background: #fff;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.api-docs-content {
+  padding: 24px;
+}
+
+.endpoint-card {
+  margin-bottom: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.endpoint-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.method-tag {
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+
+.method-get {
+  background: #1890ff;
+  color: #fff;
+}
+
+.method-post {
+  background: #52c41a;
+  color: #fff;
+}
+
+.method-put {
+  background: #faad14;
+  color: #fff;
+}
+
+.method-delete {
+  background: #ff4d4f;
+  color: #fff;
+}
+
+.code-block {
+  background: #2d2d2d;
+  color: #f8f8f2;
+  padding: 16px;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.response-block {
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  padding: 16px;
+  border-radius: 4px;
+  max-height: 400px;
+  overflow: auto;
+}
+
+.response-block.error {
+  background: #fff2f0;
+  border-color: #ffccc7;
+}
+
+.parameter-item {
+  padding: 12px;
+  border-left: 3px solid #1890ff;
+  background: #fafafa;
+  margin-bottom: 12px;
+  border-radius: 4px;
+}
+
+.parameter-item.required {
+  border-left-color: #ff4d4f;
+}
+
+.try-it-section {
+  background: #fafafa;
+  padding: 20px;
+  border-radius: 8px;
+  border: 2px dashed #d9d9d9;
+}
+
+.pricing-alert {
+  margin: 16px 0;
+}
+
+.pricing-alert.charged {
+  background: #fff2f0;
+  border-color: #ffccc7;
+}
+
+.copy-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+
+.copy-button:hover {
+  opacity: 1;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.api-menu-item {
+  font-size: 13px;
+}
+
+.api-category-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #262626;
+}
+
+/* Syntax highlighting for code */
+.code-keyword {
+  color: #f92672;
+}
+
+.code-string {
+  color: #a6e22e;
+}
+
+.code-number {
+  color: #ae81ff;
+}
+
+.code-comment {
+  color: #75715e;
+  font-style: italic;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .api-docs-sidebar {
+    position: relative !important;
+  }
+
+  .api-docs-content {
+    padding: 16px;
+  }
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.endpoint-card {
+  animation: fadeIn 0.3s ease;
+}
+
+/* Loading state */
+.api-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+/* Success/Error indicators */
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.status-indicator.success {
+  background: #52c41a;
+}
+
+.status-indicator.error {
+  background: #ff4d4f;
+}
+
+.status-indicator.warning {
+  background: #faad14;
+}

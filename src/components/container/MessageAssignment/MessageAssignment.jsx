@@ -34,6 +34,7 @@ import {
 } from '@ant-design/icons';
 import axios from 'axios';
 import { WhatsAppAPI } from '../../../services/api/whatsappAPI';
+import socketService from '../../../services/websocket/socketService';
 import './MessageAssignment.css';
 
 const { Option } = Select;

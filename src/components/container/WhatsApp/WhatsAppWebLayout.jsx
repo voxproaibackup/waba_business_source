@@ -32,6 +32,7 @@ import { WhatsAppAPI } from "../../../services/api/whatsappAPI";
 import socketService from "../../../services/websocket/socketService";
 import { useDispatch, useSelector } from "react-redux";
 import { startGetWhatsAppContactList } from "../../../actions/whatsApp/chat";
+import { startGetAgentConversations } from "../../../actions/whatsApp/agentChat";
 
 // WhatsApp Colors - Updated to match whatsapp-agent design
 const WhatsApp = {
@@ -265,20 +266,64 @@ const EmptyDescription = styled.div`
 const WhatsAppWebLayout = () => {
   console.log("🌐 WhatsAppWebLayout component loaded");
 
+  // Auto-login from URL parameters (cross-origin token passing)
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenFromUrl = urlParams.get('token');
+    const autoLogin = urlParams.get('auto_login');
+
+    if (tokenFromUrl && autoLogin === 'true') {
+      console.log('✅ Auto-login: Received token from URL parameters');
+
+      // Store all authentication data in localStorage
+      localStorage.setItem('token', tokenFromUrl);
+
+      const role = urlParams.get('role');
+      const userId = urlParams.get('userId');
+      const email = urlParams.get('email');
+      const tenantId = urlParams.get('tenant_id');
+
+      if (role) localStorage.setItem('role', role);
+      if (userId) localStorage.setItem('userId', userId);
+      if (email) localStorage.setItem('email_id', email);
+      if (tenantId) localStorage.setItem('tenant_id', tenantId);
+
+      // Clean URL by removing parameters and reload
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      console.log('✅ Auto-login: Token stored, reloading page...');
+      window.location.reload();
+    }
+  }, []);
+
   const dispatch = useDispatch();
   const profileRef = useRef(null);
 
-  // Get contacts from Redux - FIXED VERSION 2.0 ✅
+  // Get contacts from Redux - FIXED VERSION 2.0 ✅ + Agent support
+  const userRole = localStorage.getItem("role") || localStorage.getItem("user_type");
+  const isAgent = userRole?.toLowerCase() === "agent";
+
   const getContacts = useSelector((state) => {
     console.log("🔍✅ FIXED v2.0 - Redux state.chatSlice:", state.chatSlice);
+    console.log("🔍 Redux state.agentChat:", state.agentChat);
     console.log(
       "⚠️ If you see 'state.chat: undefined', DO HARD REFRESH: Ctrl+Shift+R"
     );
+
+    // Use agent conversations for agents, admin contacts for admins
+    if (isAgent) {
+      return state.agentChat?.conversations || [];
+    }
     return state.chatSlice?.getContactList || [];
   });
-  const getLoading = useSelector(
-    (state) => state.chatSlice?.getContactLoad || false
-  );
+
+  const getLoading = useSelector((state) => {
+    if (isAgent) {
+      return state.agentChat?.conversationsLoading || false;
+    }
+    return state.chatSlice?.getContactLoad || false;
+  });
 
   const [contacts, setContacts] = useState([]);
   const [selectedContact, setSelectedContact] = useState(null);
@@ -325,7 +370,18 @@ const WhatsAppWebLayout = () => {
     console.log(
       "🔄 WhatsAppWebLayout mounting, fetching contacts from Redux..."
     );
-    dispatch(startGetWhatsAppContactList());
+
+    // Use agent endpoint for agents, admin endpoint for admins
+    const userRole = localStorage.getItem("role") || localStorage.getItem("user_type");
+    const isAgent = userRole?.toLowerCase() === "agent";
+
+    if (isAgent) {
+      console.log("👤 Agent detected - using agent conversations endpoint");
+      dispatch(startGetAgentConversations());
+    } else {
+      console.log("👨‍💼 Admin detected - using admin contacts endpoint");
+      dispatch(startGetWhatsAppContactList());
+    }
 
     // Initialize WebSocket
     try {

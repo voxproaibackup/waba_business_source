@@ -162,7 +162,10 @@ const CommandsManager = ({ botId, botName }) => {
         {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'Content-Type': 'application/json',
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           }
         }
       );
@@ -191,7 +194,7 @@ const CommandsManager = ({ botId, botName }) => {
         setAnalytics({
           total_commands: commands.length,
           active_commands: commands.filter(cmd => cmd.is_active === 1).length,
-          total_usage: commands.reduce((sum, cmd) => sum + (cmd.usage_count || 0), 0),
+          total_usage: commands.reduce((sum, cmd) => sum + parseInt(cmd.usage_count || 0, 10), 0),
           avg_response_time: 187
         });
       }
@@ -224,7 +227,10 @@ const CommandsManager = ({ botId, botName }) => {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'Content-Type': 'application/json',
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           }
         }
       );
@@ -275,7 +281,9 @@ const CommandsManager = ({ botId, botName }) => {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'X-Tenant-ID': localStorage.getItem('tenant_id')
+          'X-Tenant-ID': localStorage.getItem('tenant_id'),
+          'X-User-ID': localStorage.getItem('userId'),
+          'X-User-Role': localStorage.getItem('role') || 'admin'
         },
         body: JSON.stringify(commandData)
       });
@@ -319,7 +327,9 @@ const CommandsManager = ({ botId, botName }) => {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'X-Tenant-ID': localStorage.getItem('tenant_id')
+            'X-Tenant-ID': localStorage.getItem('tenant_id'),
+            'X-User-ID': localStorage.getItem('userId'),
+            'X-User-Role': localStorage.getItem('role') || 'admin'
           },
           body: JSON.stringify({
             ...command,

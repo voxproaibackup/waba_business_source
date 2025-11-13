@@ -1,11 +1,79 @@
 import React from "react";
-import { Row, Col, Card, Typography, Button, Divider } from "antd";
+import { Row, Col, Card, Typography, Button, Divider, Avatar, Space } from "antd";
 import { RiReplyLine } from "react-icons/ri";
-import MediaComponent from "../mediaComp";
-import { FaExternalLinkAlt } from "react-icons/fa";
+import { FaExternalLinkAlt, FaWhatsapp } from "react-icons/fa";
 import { MdPhoneMissed } from "react-icons/md";
 import TemplateMediaComponent from "./TemplateMedia";
-const { Text } = Typography;
+import styled from "styled-components";
+
+const { Text, Title } = Typography;
+
+// WhatsApp-style preview container
+const PreviewContainer = styled.div`
+  background: linear-gradient(to bottom, #075e54 0%, #128c7e 100%);
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 600px;
+  position: relative;
+`;
+
+const PhoneHeader = styled.div`
+  background: #075e54;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -20px -20px 20px -20px;
+`;
+
+const MessageBubble = styled(Card)`
+  background: #dcf8c6 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+  border: none !important;
+  position: relative;
+  max-width: 100%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -8px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 10px 10px;
+    border-color: transparent transparent #dcf8c6 transparent;
+  }
+
+  .ant-card-body {
+    padding: 8px 12px !important;
+  }
+`;
+
+const PreviewLabel = styled.div`
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  margin-bottom: 16px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 20px;
+`;
+
+const ButtonWrapper = styled(Button)`
+  background: white !important;
+  color: #128c7e !important;
+  border: none !important;
+  font-weight: 500 !important;
+
+  &:hover {
+    background: #f0f0f0 !important;
+    color: #075e54 !important;
+  }
+`;
 const View = ({ data }) => {
   console.log(data, "data");
   const currentTimestamp = Date.now();
@@ -37,27 +105,31 @@ const View = ({ data }) => {
     return;
   };
   return (
-    <>
-      <Card>
-        <div
-          style={{
-            position: "absolute",
-            bottom: 0,
-            width: 0,
-            height: 0,
-            top: 0,
-            borderStyle: "solid",
-            borderWidth: "10px",
-            borderColor: "#fff transparent transparent transparent",
-            left: "-10px",
-          }}
-        ></div>
-        <Row
-          gutter={[16, 0]}
-          className="thin-scrollbar"
-          style={{ maxHeight: "65vh", overflowY: "auto", overflowX: "hidden" }}
-        >
-          <Col span={24} style={{ textAlign: "center" }}>
+    <PreviewContainer>
+      <PhoneHeader>
+        <Avatar
+          size={40}
+          icon={<FaWhatsapp />}
+          style={{ background: '#25D366' }}
+        />
+        <Space direction="vertical" size={0}>
+          <Text strong style={{ color: 'white', fontSize: '16px' }}>
+            Your Business Name
+          </Text>
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: '12px' }}>
+            WhatsApp Business
+          </Text>
+        </Space>
+      </PhoneHeader>
+
+      <PreviewLabel>
+        ⚡ Live Template Preview
+      </PreviewLabel>
+
+      <MessageBubble>
+        <Row gutter={[0, 8]}>
+          {/* Header Media */}
+          <Col span={24} style={{ textAlign: "center", marginBottom: 8 }}>
             {header?.format === "VIDEO" && (
               <TemplateMediaComponent
                 type={"video"}
@@ -73,83 +145,105 @@ const View = ({ data }) => {
             {header?.format === "DOCUMENT" && (
               <TemplateMediaComponent
                 type={"document"}
-                source={
-                  header?.format === "DOCUMENT"
-                    ? header?.example?.header_handle[0]
-                    : ""
-                }
+                source={header?.example?.header_handle[0]}
               />
             )}
           </Col>
 
-          <Col span={24} style={{ fontSize: "15px" }}>
+          {/* Template Content */}
+          <Col span={24}>
             {data?.components?.map((e, index) => (
-              <Col span={24} key={index} style={{ textAlign: "left" }}>
-                {e.type === "HEADER" && (
-                  <Typography.Title
+              <div key={index} style={{ marginBottom: 4 }}>
+                {e.type === "HEADER" && e.format === "TEXT" && (
+                  <Title
+                    level={5}
                     style={{
-                      fontSize: "0.8rem",
-                      // maxWidth: "45ch",
-                      whiteSpace: "normal",
-                      width: "100%",
+                      margin: 0,
+                      marginBottom: 8,
+                      fontSize: "15px",
+                      fontWeight: "600",
                       color: "#000",
                     }}
                   >
-                    {e.text}
-                  </Typography.Title>
+                    {e.text || <span style={{color: '#999'}}>Header text...</span>}
+                  </Title>
                 )}
                 {e.type === "BODY" && (
-                  <Typography
+                  <Text
                     style={{
-                      fontSize: "0.8rem",
-                      // maxWidth: "45ch",
-                      whiteSpace: "normal",
-                      width: "100%",
+                      fontSize: "14px",
+                      display: "block",
+                      lineHeight: "1.5",
                       color: "#000",
+                      whiteSpace: "pre-wrap",
                     }}
                   >
-                    {e.text}
-                  </Typography>
+                    {e.text || <span style={{color: '#999'}}>Body text...</span>}
+                  </Text>
                 )}
                 {e.type === "FOOTER" && (
-                  <Typography
+                  <Text
                     style={{
-                      fontSize: "0.7rem",
-
-                      whiteSpace: "normal",
-                      width: "100%",
-                      color: "#000",
+                      fontSize: "12px",
+                      display: "block",
+                      marginTop: 8,
+                      color: "#667781",
+                      fontStyle: "italic",
                     }}
                   >
-                    {e.text}
-                  </Typography>
+                    {e.text || <span style={{color: '#999'}}>Footer text...</span>}
+                  </Text>
                 )}
-              </Col>
+              </div>
             ))}
           </Col>
-          <Col
-            span={24}
-            style={{ position: "absolute", bottom: "0", right: "0" }}
-          >
-            <Text>{formattedTime}</Text>
+
+          {/* Timestamp */}
+          <Col span={24} style={{ textAlign: "right", marginTop: 4 }}>
+            <Text style={{ fontSize: "11px", color: "#667781" }}>
+              {formattedTime}
+            </Text>
           </Col>
 
+          {/* Buttons */}
           {Buttons?.buttons?.length > 0 && (
-            <Divider style={{ margin: "5px" }} />
+            <>
+              <Col span={24}>
+                <Divider style={{ margin: "12px 0 8px 0" }} />
+              </Col>
+              {Buttons?.buttons?.map((e, index) => (
+                <Col span={24} key={index}>
+                  <ButtonWrapper
+                    icon={getIcon(e)}
+                    block
+                    size="large"
+                    style={{
+                      marginBottom: 4,
+                      textAlign: 'center',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    {e?.text || "Button"}
+                  </ButtonWrapper>
+                </Col>
+              ))}
+            </>
           )}
-          {Buttons?.buttons?.map((e, index) => (
-            <Col span={24} key={index} style={{ textAlign: "center" }}>
-              <Button
-                icon={getIcon(e)}
-                style={{ width: "100%", color: "#4dabf7", margin: "2px" }}
-              >
-                {e?.text || ""}
-              </Button>
-            </Col>
-          ))}
         </Row>
-      </Card>
-    </>
+      </MessageBubble>
+
+      <div style={{
+        textAlign: 'center',
+        marginTop: 16,
+        color: 'rgba(255,255,255,0.5)',
+        fontSize: '11px'
+      }}>
+        Preview updates as you type
+      </div>
+    </PreviewContainer>
   );
 };
 

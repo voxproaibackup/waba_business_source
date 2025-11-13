@@ -30,6 +30,7 @@ import {
 import styled from 'styled-components';
 import { startLogOutUser } from '../../../actions/Userauth/signIn';
 import { WhatsAppAPI } from '../../../services/api/whatsappAPI';
+import socketService from '../../../services/websocket/socketService';
 
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;

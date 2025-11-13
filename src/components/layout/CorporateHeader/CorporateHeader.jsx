@@ -15,7 +15,8 @@ import {
   UsergroupAddOutlined,
   FileImageOutlined,
   WhatsAppOutlined,
-  SearchOutlined
+  SearchOutlined,
+  BookOutlined
 } from '@ant-design/icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -82,11 +83,17 @@ const CorporateHeader = ({ collapsed, setCollapsed }) => {
       label: 'Media',
       route: '/app/media-library'
     },
+    // {
+    //   key: 'whatsapp-signup',
+    //   icon: <WhatsAppOutlined />,
+    //   label: 'WhatsApp SignUp',
+    //   route: '/app/whatsapp-signup'
+    // },
     {
-      key: 'whatsapp-signup',
-      icon: <WhatsAppOutlined />,
-      label: 'WhatsApp SignUp',
-      route: '/app/whatsapp-signup'
+      key: 'api-docs',
+      icon: <BookOutlined />,
+      label: 'API Docs',
+      route: '/app/api-docs'
     }
   ];
 

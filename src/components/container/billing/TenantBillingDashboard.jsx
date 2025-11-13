@@ -56,10 +56,13 @@ const TenantBillingDashboard = () => {
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem("token");
+    const userId = localStorage.getItem("userId");
     return {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      "X-Super-Admin": "true", // Required for super admin access
       "X-User-Role": "super_admin", // Required for accessing billing APIs
+      "X-User-ID": userId, // Required for user context
     };
   };
 

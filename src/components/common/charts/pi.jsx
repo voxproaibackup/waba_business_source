@@ -2,6 +2,18 @@ import React from "react";
 import ReactApexChart from "react-apexcharts";
 
 const ReportsChart = ({ data }) => {
+  console.log("📊 ReportsChart rendering with data:", data);
+
+  // Validate data
+  if (!data || !Array.isArray(data) || data.length === 0) {
+    console.error("❌ Invalid data passed to ReportsChart:", data);
+    return (
+      <div style={{ padding: "20px", textAlign: "center", color: "#999" }}>
+        <p>No data available for chart</p>
+      </div>
+    );
+  }
+
   const state = {
     series: data,
     options: {
@@ -25,27 +37,33 @@ const ReportsChart = ({ data }) => {
           },
           dataLabels: {
             name: {
-              show: false,
+              show: true,
+              fontSize: "14px",
             },
             value: {
-              show: false,
+              show: true,
+              fontSize: "18px",
+              fontWeight: "bold",
+              formatter: function (val) {
+                return val + "%";
+              },
             },
           },
           barLabels: {
             enabled: true,
             useSeriesColors: true,
             offsetX: -8,
-            fontSize: "16px",
+            fontSize: "14px",
             formatter: function (seriesName, opts) {
               return (
-                seriesName + ":  " + opts.w.globals.series[opts.seriesIndex]
+                seriesName + ": " + opts.w.globals.series[opts.seriesIndex] + "%"
               );
             },
           },
         },
       },
       colors: ["#868e96", "orange", "blue", "#4dabf7", "green", "red"],
-      labels: ["Total", "pending", "Sent", "Deliverd", "Read", "Failed"],
+      labels: ["Total", "Pending", "Sent", "Delivered", "Read", "Failed"],
       responsive: [
         {
           breakpoint: 480,
@@ -56,8 +74,15 @@ const ReportsChart = ({ data }) => {
           },
         },
       ],
+      legend: {
+        show: true,
+        position: "bottom",
+        fontSize: "14px",
+      },
     },
   };
+
+  console.log("✅ ReportsChart state configured:", state);
 
   return (
     <div>

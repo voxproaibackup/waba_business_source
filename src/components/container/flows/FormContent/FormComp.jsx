@@ -773,7 +773,13 @@ export default function FormComp({
   const isActive = activeCollapses.includes("1");
 
   const getList = useSelector(
-    (state) => state.TemplateMediaUploading?.getList || []
+    (state) => {
+      const list = state.TemplateMediaUploading?.getList;
+      // Handle both array and object with data property
+      if (Array.isArray(list)) return list;
+      if (list?.data && Array.isArray(list.data)) return list.data;
+      return [];
+    }
   );
 
   const [media, setMedia] = useState([]);
@@ -804,10 +810,12 @@ export default function FormComp({
   }, []);
 
   useEffect(() => {
-    const data = getList?.filter((item) => {
-      return item?.type?.toUpperCase() === "IMAGE";
-    });
-    setMedia(data);
+    if (Array.isArray(getList)) {
+      const data = getList.filter((item) => {
+        return item?.type?.toUpperCase() === "IMAGE";
+      });
+      setMedia(data);
+    }
   }, [getList]);
 
   const getFieldName = (name) => `${flowId}_${index}_${name}`;
@@ -1435,10 +1443,12 @@ export default function FormComp({
     }
   };
 
-  useEffect(() => {
-    const data = form.getFieldsValue();
-    onValuesChange({}, data);
-  }, [form.getFieldValue(getFieldName("upload"))]);
+  // REMOVED: This useEffect was causing infinite loop
+  // The form's onValuesChange is already handled by the parent Form component
+  // useEffect(() => {
+  //   const data = form.getFieldsValue();
+  //   onValuesChange({}, data);
+  // }, [form.getFieldValue(getFieldName("upload"))]);
 
   return (
     <Col span={24} key={data?.id} className="mb-4">

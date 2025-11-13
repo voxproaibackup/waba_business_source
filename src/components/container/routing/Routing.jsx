@@ -35,8 +35,9 @@ function Dashboard() {
   const fetchStats = async () => {
     setLoading(true);
     try {
+      // FIXED: Correct endpoint path
       const response = await axios.get(
-        `${API_URL}/automation/stats`,
+        `${API_URL}/communication/whatsapp/automation/stats`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

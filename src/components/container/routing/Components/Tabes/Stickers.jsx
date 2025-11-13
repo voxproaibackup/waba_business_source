@@ -95,7 +95,7 @@ const StickerTab = ({ handleCheckboxChange, isItemSelected, mapping }) => {
     // Update parent component checkboxes
     selected.forEach((sticker) => {
       if (!isItemSelected("sticker", sticker.mediaId)) {
-        handleCheckboxChange("sticker", sticker.mediaId, true);
+        handleCheckboxChange("sticker", sticker.mediaId, true, sticker.title || sticker.fileName, sticker.url);  // ← Added sticker URL for preview
       }
     });
 

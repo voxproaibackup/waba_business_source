@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { startAddUser, startGetUserList } from "../../../actions/user/user";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { UserAddOutlined } from "@ant-design/icons";
+import { UserAddOutlined, PhoneOutlined, CheckCircleOutlined } from "@ant-design/icons";
 import SuccessSnac from "../../common/SuccessSnac/SuccessSnac";
+import WhatsAppAPI from "../../../services/api/whatsappAPI";
 import {
   Select,
   Form,
@@ -25,6 +26,7 @@ import {
   Avatar,
   Typography,
   Tooltip,
+  message,
 } from "antd";
 import { ArrowLeftOutlined, SaveOutlined } from "@ant-design/icons";
 import { FaImage, FaVideo, FaFileAlt, FaReply } from "react-icons/fa";
@@ -61,11 +63,34 @@ export default function AddUsers() {
     role: "",
     monitor_ext: "",
     telephony_ext: "",
+    assigned_phone_number: "",
   });
   const [error, setError] = useState([]);
   const [openSuccess, setOpenSuccess] = useState(false);
   const [msg, setMsg] = useState("");
   const [severity, setSeverity] = useState("success");
+  const [phoneNumbers, setPhoneNumbers] = useState([]);
+  const [loadingPhones, setLoadingPhones] = useState(false);
+
+  // Fetch available phone numbers
+  useEffect(() => {
+    const fetchPhoneNumbers = async () => {
+      try {
+        setLoadingPhones(true);
+        const response = await WhatsAppAPI.tenantMeta.getDashboard();
+        if (response.success) {
+          const phones = response.data.accounts.phone_numbers || [];
+          setPhoneNumbers(phones.filter(phone => phone.status === 'CONNECTED'));
+        }
+      } catch (error) {
+        console.error('Error fetching phone numbers:', error);
+      } finally {
+        setLoadingPhones(false);
+      }
+    };
+    fetchPhoneNumbers();
+  }, []);
+
   useEffect(() => {
     if (openSuccess && severity === "success") {
       const timer = setTimeout(() => {
@@ -90,6 +115,7 @@ export default function AddUsers() {
           role: "",
           monitor_ext: "",
           telephony_ext: "",
+          assigned_phone_number: "",
         });
         setMsg("User Added Successfully!");
         setSeverity("success");
@@ -299,23 +325,83 @@ export default function AddUsers() {
               )}
 
               {formData?.role === "Agent" && (
-                <Form.Item
-                  label="Telephony Extension"
-                  name="telephony_ext"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter the telephony extension!",
-                    },
-                    {
-                      pattern: /^[0-9]{1,12}$/,
-                      message:
-                        "Telephony extension number should be between 1 and 12 digits.",
-                    },
-                  ]}
-                >
-                  <Input placeholder="Enter Telephony Extension" />
-                </Form.Item>
+                <>
+                  <Form.Item
+                    label="Telephony Extension"
+                    name="telephony_ext"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter the telephony extension!",
+                      },
+                      {
+                        pattern: /^[0-9]{1,12}$/,
+                        message:
+                          "Telephony extension number should be between 1 and 12 digits.",
+                      },
+                    ]}
+                  >
+                    <Input placeholder="Enter Telephony Extension" />
+                  </Form.Item>
+
+                  <Form.Item
+                    label="Assigned Phone Number"
+                    name="assigned_phone_number"
+                    tooltip="Select a WhatsApp phone number for outbound messages"
+                    rules={[
+                      {
+                        required: false,
+                        message: "Please select a phone number!",
+                      },
+                    ]}
+                  >
+                    <Select
+                      placeholder="Select WhatsApp Phone Number"
+                      loading={loadingPhones}
+                      allowClear
+                      showSearch
+                      optionFilterProp="children"
+                      filterOption={(input, option) =>
+                        (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                      }
+                    >
+                      {phoneNumbers.map((phone) => (
+                        <Option
+                          key={phone.id}
+                          value={phone.phone_number_id}
+                          label={`${phone.display_phone_number || phone.phone_number} - ${phone.verified_name || 'Unnamed'}`}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                              <PhoneOutlined style={{ marginRight: 8, color: '#25D366' }} />
+                              <span style={{ fontWeight: 500 }}>
+                                {phone.display_phone_number || phone.phone_number}
+                              </span>
+                              <div style={{ fontSize: 11, color: '#999', marginLeft: 24 }}>
+                                {phone.verified_name || phone.display_name || 'Unnamed'}
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                              {phone.quality_rating === 'GREEN' && phone.verified_name && (
+                                <CheckCircleOutlined style={{ color: '#52c41a', fontSize: 14 }} />
+                              )}
+                              <Tag
+                                color={phone.quality_rating === 'GREEN' ? 'success' : phone.quality_rating === 'YELLOW' ? 'warning' : 'default'}
+                                style={{ fontSize: 10, margin: 0 }}
+                              >
+                                {phone.messaging_limit === 'TIER_UNLIMITED' ? 'UNLIMITED' :
+                                 phone.messaging_limit === 'TIER_100K' ? '100K' :
+                                 phone.messaging_limit === 'TIER_10K' ? '10K' :
+                                 phone.messaging_limit === 'TIER_1000' ? '1K' :
+                                 phone.messaging_limit}
+                              </Tag>
+                            </div>
+                          </div>
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
+                </>
               )}
               <Form.Item label={null}>
                 <Button

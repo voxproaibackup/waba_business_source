@@ -63,7 +63,7 @@ export const startGetContatcsUploadedList = createAsyncThunk(
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-        params: formData,
+        params: { ...formData, list_type: 'groups' }, // Request contact groups
       });
       return response.data;
     } catch (error) {
@@ -113,7 +113,7 @@ export const startGetContactsListNames = createAsyncThunk(
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-        params: formData,
+        params: { ...formData, list_type: 'groups' }, // Request contact groups
       });
       return response.data;
     } catch (error) {

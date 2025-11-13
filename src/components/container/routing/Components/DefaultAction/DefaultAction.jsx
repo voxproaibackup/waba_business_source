@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import {
   Card,
   Switch,
@@ -40,6 +41,11 @@ const { Title, Text } = Typography;
 const { Option } = Select;
 
 export default function CustomerServiceAutomation() {
+  // FIXED: Issue #35 - Added API integration
+  const API_URL = import.meta.env.VITE_API_URL;
+  const token = localStorage.getItem('token');
+  const [loading, setLoading] = useState(false);
+
   // Working hours state using dayjs for Ant Design TimePicker
   const [workingHours, setWorkingHours] = useState({
     start: dayjs("09:00", "HH:mm"),
@@ -172,24 +178,101 @@ export default function CustomerServiceAutomation() {
     setMaterials((prev) => ({ ...prev, [key]: value }));
   };
 
+  // FIXED: Issue #35 - Fetch configuration on mount
+  useEffect(() => {
+    fetchConfiguration();
+  }, []);
+
+  const fetchConfiguration = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(
+        `${API_URL}/communication/whatsapp/automation/default-action`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      if (response.data.success && response.data.data) {
+        const config = response.data.data;
+
+        // Set working hours if available
+        if (config.working_hours) {
+          setWorkingHours({
+            start: dayjs(config.working_hours.start, "HH:mm"),
+            end: dayjs(config.working_hours.end, "HH:mm"),
+          });
+        }
+
+        // Set settings if available
+        if (config.settings) {
+          setSettings(config.settings);
+        }
+
+        // Set materials if available
+        if (config.materials) {
+          setMaterials(config.materials);
+        }
+
+        // Set wait time if available
+        if (config.wait_time) {
+          setWaitTime(config.wait_time);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching configuration:', error);
+      // Don't show error message - just use defaults
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Handle working hours change
   const handleWorkingHoursChange = (field, time) => {
     setWorkingHours((prev) => ({ ...prev, [field]: time }));
   };
 
-  // Save configuration
-  const handleSave = () => {
+  // FIXED: Issue #35 - Save configuration to API
+  const handleSave = async () => {
     const configurationData = {
-      workingHours: {
+      working_hours: {
         start: workingHours.start?.format("HH:mm"),
         end: workingHours.end?.format("HH:mm"),
       },
       settings,
       materials,
-      waitTime,
+      wait_time: waitTime,
     };
-    console.log("Saved Configuration:", configurationData);
-    message.success("Configuration saved successfully! 🎉");
+
+    console.log("Saving Configuration:", configurationData);
+    setLoading(true);
+
+    try {
+      const response = await axios.post(
+        `${API_URL}/communication/whatsapp/automation/default-action`,
+        configurationData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      if (response.data.success) {
+        message.success("Configuration saved successfully! 🎉");
+      } else {
+        message.error(response.data.message || "Failed to save configuration");
+      }
+    } catch (error) {
+      console.error('Error saving configuration:', error);
+      message.error("Failed to save configuration. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Custom filter for cascader
@@ -648,6 +731,7 @@ export default function CustomerServiceAutomation() {
           size="large"
           icon={<SaveOutlined />}
           onClick={handleSave}
+          loading={loading}
           className=" font-medium shadow-lg hover:shadow-xl rounded-full"
         >
           Save

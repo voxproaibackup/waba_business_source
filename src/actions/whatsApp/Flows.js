@@ -49,7 +49,10 @@ export const startUpdateFlowDetails = createAsyncThunk(
   "flows/update",
   async (formData, { rejectWithValue }) => {
     try {
-      const flowId = formData?.flowId || formData?.id;
+      // Handle both FormData and plain object
+      const flowId = formData instanceof FormData
+        ? formData.get('flowId') || formData.get('id')
+        : formData?.flowId || formData?.id;
       const response = await WhatsAppAPI.flows.update(flowId, formData);
       return response;
     } catch (error) {

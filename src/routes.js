@@ -49,6 +49,7 @@ const WhatsAppEmbeddedSignup = lazy(() => import("./components/container/WhatsAp
 const QuickReplies = lazy(() => import("./components/container/QuickReplies/QuickReplies.jsx"));
 const TemplateMediaLibrary = lazy(() => import("./components/container/TemplateMediaLibrary/TemplateMediaLibrary.jsx"));
 const UserRoles = lazy(() => import("./components/container/UserRoles/UserRoles.jsx"));
+const ModernTeams = lazy(() => import("./components/container/user/Teams/ModernTeams.jsx"));
 const CallLogs = lazy(() => import("./components/container/CallLogs/CallLogs.jsx"));
 const LoginDetails = lazy(() => import("./components/container/LoginDetails/LoginDetails.jsx"));
 const OTPManagement = lazy(() => import("./components/container/OTPManagement/OTPManagement.jsx"));
@@ -56,6 +57,7 @@ const MessageStatus = lazy(() => import("./components/container/MessageStatus/Me
 const WhatsAppContacts = lazy(() => import("./components/container/WhatsAppContacts/WhatsAppContacts.jsx"));
 const SystemLogs = lazy(() => import("./components/container/SystemLogs/SystemLogs.jsx"));
 const ConfigureAPIs = lazy(() => import("./components/container/configureapis/ConfigureAPIs.jsx"));
+const InteractiveAPIDocumentation = lazy(() => import("./components/container/APIDocs/InteractiveAPIDocumentation.jsx"));
 
 const mainRoutes = [
   {
@@ -97,13 +99,7 @@ const mainRoutes = [
       },
       {
         path: "/app/media-library",
-        element: <AgentLayout />,
-        children: [
-          {
-            index: true,
-            element: <ManageMediaLibrary />,
-          },
-        ],
+        element: <ManageMediaLibrary />,
       },
       {
         path: "/app/agent-logs",
@@ -145,7 +141,7 @@ const mainRoutes = [
       },
       {
         path: "/app/bots",
-        element: <ModernBotCreate />,
+        element: <BotBuilderHub />,
       },
       {
         path: "/app/botcreate",
@@ -178,10 +174,6 @@ const mainRoutes = [
       {
         path: "/app/users",
         element: <Users />,
-      },
-      {
-        path: "/app/media-library",
-        element: <ManageMediaLibrary />,
       },
       {
         path: "/app/template-media-library",
@@ -282,6 +274,10 @@ const mainRoutes = [
         element: <UserRoles />,
       },
       {
+        path: "/app/teams",
+        element: <ModernTeams />,
+      },
+      {
         path: "/app/call-logs",
         element: <CallLogs />,
       },
@@ -304,6 +300,14 @@ const mainRoutes = [
       {
         path: "/app/configure-apis",
         element: <ConfigureAPIs />,
+      },
+      {
+        path: "/app/api-docs",
+        element: <InteractiveAPIDocumentation />,
+      },
+      {
+        path: "/app/api-docs-agent",
+        element: <InteractiveAPIDocumentation />,
       },
     ],
   },

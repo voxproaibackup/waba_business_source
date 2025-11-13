@@ -57,6 +57,7 @@ import {
   FilterOutlined,
   SearchOutlined,
   SortAscendingOutlined,
+  PhoneOutlined, // ADD: for WABA phone number icon
 } from '@ant-design/icons';
 import styled from 'styled-components';
 import { useDispatch, useSelector } from 'react-redux';
@@ -193,6 +194,7 @@ const IntentManagement = () => {
   const [keywords, setKeywords] = useState([]);
   const [replies, setReplies] = useState([]);
   const [routing, setRouting] = useState(null);
+  const [wabaAccounts, setWabaAccounts] = useState([]); // ADD: WABA accounts dropdown
 
   // Redux selectors
   const templateLibrary = useSelector(state => state.TemplateLibrary?.templates) || [];
@@ -230,6 +232,21 @@ const IntentManagement = () => {
 
   useEffect(() => {
     fetchIntents();
+  }, []);
+
+  // ADD: Fetch WABA accounts for dropdown
+  useEffect(() => {
+    const fetchWabaAccounts = async () => {
+      try {
+        const response = await WhatsAppAPI.get('/waba-accounts');
+        if (response.data.success) {
+          setWabaAccounts(response.data.data || []);
+        }
+      } catch (error) {
+        console.error('Error fetching WABA accounts:', error);
+      }
+    };
+    fetchWabaAccounts();
   }, []);
 
   // Handler functions
@@ -271,6 +288,7 @@ const IntentManagement = () => {
           description: fullIntent.description,
           priority: fullIntent.priority || 100,
           is_active: fullIntent.is_active === 1,
+          waba_account_id: fullIntent.waba_account_id, // ADD: WABA phone number selection
         });
 
         setModalOpen(true);
@@ -302,6 +320,7 @@ const IntentManagement = () => {
       const intentData = {
         name: values.name,
         description: values.description,
+        waba_account_id: values.waba_account_id, // ADD: WABA phone number selection
         keywords: keywords,
         replies: replies.map((reply) => ({
           type: reply.type || 'text',
@@ -769,6 +788,32 @@ const IntentManagement = () => {
                   rules={[{ required: true, message: 'Please enter intent name' }]}
                 >
                   <Input placeholder="e.g., Order Status Inquiry" />
+                </Form.Item>
+
+                <Form.Item
+                  label="WhatsApp Business Phone Number"
+                  name="waba_account_id"
+                  rules={[{ required: true, message: 'Please select WABA phone number' }]}
+                  extra="Select the WhatsApp number to send automated messages from"
+                >
+                  <Select
+                    placeholder="Select WhatsApp phone number to send from"
+                    loading={!wabaAccounts.length}
+                    showSearch
+                    optionFilterProp="children"
+                  >
+                    {wabaAccounts.map(waba => (
+                      <Option key={waba.id} value={waba.id}>
+                        <Space>
+                          <PhoneOutlined />
+                          <span>{waba.phone_number} - {waba.name}</span>
+                          <Tag color={waba.status === 'CONNECTED' ? 'green' : 'red'}>
+                            {waba.status}
+                          </Tag>
+                        </Space>
+                      </Option>
+                    ))}
+                  </Select>
                 </Form.Item>
 
                 <Form.Item

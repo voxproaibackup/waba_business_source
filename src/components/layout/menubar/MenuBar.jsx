@@ -22,7 +22,8 @@ import {
   MdPeople,
   MdPermMedia,
   MdNotifications,
-  MdAccountBalanceWallet
+  MdAccountBalanceWallet,
+  MdMenuBook
 } from "react-icons/md";
 import { useDispatch } from "react-redux";
 import { startLogOutUser } from "../../../actions/Userauth/signIn";
@@ -91,9 +92,15 @@ const MenuBar = () => {
     {
       key: "1",
       label: "Dashboard",
-      route: "/app/dashboard",
+      route: "#",
       icon: <MdDashboard className="w-5 h-5" />,
       description: "View analytics and insights",
+      subItems: [
+        { route: "/app/dashboard", label: "Dashboard", key: "1-1" },
+        { route: "/flow-reports", label: "Flow Reports", key: "1-2" },
+        { route: "/routing-hub-reports", label: "Routing Hub Reports", key: "1-3" },
+        { route: "/broadcast-reports", label: "Broadcast Reports", key: "1-4" },
+      ],
     },
     {
       key: "2",
@@ -104,14 +111,8 @@ const MenuBar = () => {
       subItems: [
         { route: "/app/message-dashboard", label: "Message Dashboard", key: "2-1" },
         { route: "/app/message-assignment", label: "Assignment Queue", key: "2-2" },
+        { route: "/app/chat-summary", label: "Chat Summary", key: "2-3" },
       ],
-    },
-    {
-      key: "3",
-      label: "Chat Summary",
-      route: "/app/chat-summary",
-      icon: <MdChat className="w-5 h-5" />,
-      description: "View chat analytics",
     },
     {
       key: "4",
@@ -123,6 +124,7 @@ const MenuBar = () => {
         { route: "/templatelist", label: "Manage Templates", key: "4-1" },
         { route: "/scheduledBroadCast", label: "BroadCast", key: "4-2" },
         { route: "/broadCastHistory", label: "BroadCast History", key: "4-3" },
+        { route: "/legacyBroadCastHistory", label: "Legacy Broadcast", key: "4-4" },
       ],
     },
     {
@@ -142,9 +144,13 @@ const MenuBar = () => {
     {
       key: "6",
       label: "Users",
-      route: "/app/users",
+      route: "#",
       icon: <MdPeople className="w-5 h-5" />,
       description: "Manage users and contacts",
+      subItems: [
+        { route: "/app/users", label: "Users", key: "6-1" },
+        { route: "/contacts", label: "Contacts", key: "6-2" },
+      ],
     },
     {
       key: "7",
@@ -164,9 +170,16 @@ const MenuBar = () => {
       icon: <MdAccountBalanceWallet className="w-5 h-5" />,
       description: "View billing and usage details",
     },
+    {
+      key: "9",
+      label: "API Docs",
+      route: "/app/api-docs",
+      icon: <MdMenuBook className="w-5 h-5" />,
+      description: "Interactive API Documentation and Testing",
+    },
     // COMMENTED OUT: WhatsApp Signup is available only in SUPERADMIN panel
     // {
-    //   key: "9",
+    //   key: "10",
     //   label: "WhatsApp SignUp",
     //   route: "/whatsAppEmbeddedSignup",
     //   icon: <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">

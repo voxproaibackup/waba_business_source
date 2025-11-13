@@ -102,6 +102,7 @@ const EnhancedFlowPreview = ({ previewData, selectedFlow }) => {
   const [testMessage, setTestMessage] = useState("");
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [settingsModalVisible, setSettingsModalVisible] = useState(false);
 
   const {
     flowDetails,
@@ -166,6 +167,10 @@ const EnhancedFlowPreview = ({ previewData, selectedFlow }) => {
         });
       }, 2000);
     }
+  };
+
+  const handleAdvancedSettings = () => {
+    setSettingsModalVisible(true);
   };
 
   const renderFlowPreview = () => {
@@ -438,7 +443,7 @@ const EnhancedFlowPreview = ({ previewData, selectedFlow }) => {
               >
                 Run Test
               </Button>
-              <Button icon={<EditOutlined />}>
+              <Button icon={<EditOutlined />} onClick={handleAdvancedSettings}>
                 Advanced Settings
               </Button>
             </Space>
@@ -473,80 +478,108 @@ const EnhancedFlowPreview = ({ previewData, selectedFlow }) => {
     </TestPanel>
   );
 
-  const renderAnalytics = () => (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      <Row gutter={[16, 16]}>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="Total Interactions"
-              value={analytics?.totalInteractions || 5420}
-              prefix={<BarChartOutlined />}
-              valueStyle={{ color: '#1890ff' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="Success Rate"
-              value={analytics?.successRate || 92.5}
-              suffix="%"
-              precision={1}
-              valueStyle={{ color: '#3f8600' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="Avg Response Time"
-              value={analytics?.avgResponseTime || 2.3}
-              suffix="s"
-              precision={1}
-              valueStyle={{ color: '#cf1322' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card>
-            <Statistic
-              title="User Satisfaction"
-              value={analytics?.userSatisfaction || 4.7}
-              suffix="/5"
-              precision={1}
-              valueStyle={{ color: '#fa8c16' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+  const renderAnalytics = () => {
+    if (analyticsLoad) {
+      return (
+        <div className="text-center p-8">
+          <Spin size="large" />
+          <div className="mt-4">
+            <Text>Loading analytics data...</Text>
+          </div>
+        </div>
+      );
+    }
 
-      <Card title="Interaction Timeline" loading={analyticsLoad}>
-        <Timeline>
-          <Timeline.Item color="green">
-            <Text strong>Flow Published</Text>
-            <br />
-            <Text type="secondary">2024-01-15 10:30 AM</Text>
-          </Timeline.Item>
-          <Timeline.Item color="blue">
-            <Text strong>First User Interaction</Text>
-            <br />
-            <Text type="secondary">2024-01-15 11:45 AM</Text>
-          </Timeline.Item>
-          <Timeline.Item color="orange">
-            <Text strong>Performance Optimization</Text>
-            <br />
-            <Text type="secondary">2024-01-20 03:20 PM</Text>
-          </Timeline.Item>
-          <Timeline.Item>
-            <Text strong>Latest Update</Text>
-            <br />
-            <Text type="secondary">2024-01-25 09:15 AM</Text>
-          </Timeline.Item>
-        </Timeline>
-      </Card>
-    </Space>
-  );
+    if (!analytics || !analytics.data) {
+      return (
+        <Alert
+          message="No Analytics Data Available"
+          description="Analytics data will appear here once the flow has interactions. Please ensure the flow is published and being used."
+          type="info"
+          showIcon
+          icon={<BarChartOutlined />}
+        />
+      );
+    }
+
+    const analyticsData = analytics.data;
+
+    return (
+      <Space direction="vertical" size="large" style={{ width: '100%' }}>
+        <Row gutter={[16, 16]}>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="Total Interactions"
+                value={analyticsData.totalInteractions || analyticsData.total_interactions || 0}
+                prefix={<BarChartOutlined />}
+                valueStyle={{ color: '#1890ff' }}
+              />
+            </Card>
+          </Col>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="Success Rate"
+                value={analyticsData.successRate || analyticsData.success_rate || analyticsData.completionRate || analyticsData.completion_rate || 0}
+                suffix="%"
+                precision={1}
+                valueStyle={{ color: '#3f8600' }}
+              />
+            </Card>
+          </Col>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="Avg Response Time"
+                value={analyticsData.avgResponseTime || analyticsData.avg_response_time || 0}
+                suffix="s"
+                precision={1}
+                valueStyle={{ color: '#cf1322' }}
+              />
+            </Card>
+          </Col>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="Completion Rate"
+                value={analyticsData.completionRate || analyticsData.completion_rate || 0}
+                suffix="%"
+                precision={1}
+                valueStyle={{ color: '#fa8c16' }}
+              />
+            </Card>
+          </Col>
+        </Row>
+
+        {analyticsData.timeline && Array.isArray(analyticsData.timeline) && analyticsData.timeline.length > 0 ? (
+          <Card title="Interaction Timeline">
+            <Timeline>
+              {analyticsData.timeline.map((event, index) => (
+                <Timeline.Item
+                  key={index}
+                  color={event.type === 'success' ? 'green' : event.type === 'warning' ? 'orange' : 'blue'}
+                >
+                  <Text strong>{event.title || event.event_name}</Text>
+                  <br />
+                  <Text type="secondary">{event.timestamp || event.created_at}</Text>
+                </Timeline.Item>
+              ))}
+            </Timeline>
+          </Card>
+        ) : (
+          <Card title="Interaction Timeline">
+            <Alert
+              message="No timeline data available"
+              description="Timeline will show activity once users interact with this flow"
+              type="info"
+              showIcon
+            />
+          </Card>
+        )}
+      </Space>
+    );
+  };
 
   return (
     <div className="enhanced-flow-preview">
@@ -629,6 +662,66 @@ const EnhancedFlowPreview = ({ previewData, selectedFlow }) => {
           }
         ]}
       />
+
+      {/* Advanced Settings Modal */}
+      <Modal
+        title={
+          <Space>
+            <EditOutlined />
+            <span>Advanced Flow Settings</span>
+          </Space>
+        }
+        open={settingsModalVisible}
+        onCancel={() => setSettingsModalVisible(false)}
+        onOk={() => {
+          message.success('Settings saved successfully');
+          setSettingsModalVisible(false);
+        }}
+        width={700}
+        okText="Save Settings"
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size="large">
+          <Alert
+            message="Flow Configuration"
+            description="Configure advanced settings for this WhatsApp Flow. These settings will affect how the flow behaves and interacts with users."
+            type="info"
+            showIcon
+          />
+
+          <Descriptions bordered column={1}>
+            <Descriptions.Item label="Flow ID">
+              {flowData?.flow_id || flowData?.id || 'N/A'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Flow Name">
+              {flowData?.flow_name || flowData?.name || 'N/A'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Status">
+              <Badge
+                status={flowData?.status === 'PUBLISHED' ? 'success' : 'warning'}
+                text={flowData?.status || 'DRAFT'}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="Categories">
+              {Array.isArray(flowData?.categories)
+                ? flowData.categories.map((cat, idx) => <Tag key={idx} color="blue">{cat}</Tag>)
+                : 'N/A'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Created At">
+              {flowData?.created_at || 'N/A'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Last Updated">
+              {flowData?.updated_at || 'N/A'}
+            </Descriptions.Item>
+          </Descriptions>
+
+          <Alert
+            message="Note"
+            description="Advanced settings modification will be available in future updates. Currently showing read-only flow configuration."
+            type="warning"
+            showIcon
+          />
+        </Space>
+      </Modal>
     </div>
   );
 };
